@@ -278,9 +278,12 @@ export class Painted extends Figure {
   }
   /** A monster in one of its six paintings: 0 to 3 are its steps, 4 is on guard, 5 strikes. x is where it stands. Bosses tower over him. */
   creature(e, x, s, near, lit = 0) {
-    if (this.emit || this.sil) return; const g = this.g, w = (e.age * 2.1 + (e.id || 0)) * .38 % 1, n = near ? w > .78 ? 5 : 4 : Math.floor(e.age * (e.boss ? 5 : 7) % 4), name = beast(e.k, e.boss, this.realm)(n), c = picture(name); if (!c) return
+    if (this.emit || this.sil) return; const g = this.g, w = (e.age * 2.1 + (e.id || 0)) * .38 % 1, far = Math.floor(e.age * (e.boss ? 5 : 7) % 4), of = beast(e.k, e.boss, e.realm ?? this.realm); let n = near ? w > .78 ? 5 : 4 : far
+    // On later laps a boss has a blow of its own, in three paintings: it winds up, swings and follows through.
+    if (near && e.boss && this.veil && w > .62) { const m = w < .78 ? 6 : w < .88 ? 7 : 8; if (picture(of(m))) n = m }
+    const name = of(n), c = picture(name); if (!c) return
     // On guard it breathes and draws back a little before it strikes. Then it lunges.
-    const t = T[name.split('@')[0]], b = n === 5 ? Math.sin((w - .78) / .22 * Math.PI) : 0, q = (e.sq || 0) * .13 + (n === 4 ? Math.sin(e.age * 6) * .015 - clamp((w - .64) / .14) * .07 : 0); g.save(); g.translate(x - b * (e.boss ? 20 : 12), GY - (e.z || 0) + 3 - b * 4); g.scale(s * (1 + q), s * (1 - q)); g.drawImage(c, t.x, t.y, t.w, t.h)
+    const t = T[name.split('@')[0]], b = n === 5 || n > 6 ? Math.sin((w - .78) / .22 * Math.PI) : 0, q = (e.sq || 0) * .13 + (n === 4 ? Math.sin(e.age * 6) * .015 - clamp((w - .64) / .14) * .07 : 0); g.save(); g.translate(x - b * (e.boss ? 20 : 12), GY - (e.z || 0) + 3 - b * 4); g.scale(s * (1 + q), s * (1 - q)); g.drawImage(c, t.x, t.y, t.w, t.h)
     if (lit) { g.globalCompositeOperation = 'lighter'; g.globalAlpha *= lit; g.drawImage(c, t.x, t.y, t.w, t.h) } g.restore()
   }
 }

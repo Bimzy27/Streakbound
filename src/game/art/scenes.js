@@ -1,6 +1,6 @@
 import { TAU, H, GY, HZ, ZOOM, hash } from './util.js'
 import { ST, begin, form, poly, stroke, dry } from './brush.js'
-import { REALMS } from './realms.js'
+import { under } from './realms.js'
 /* Scenery. The sky and four depths of every realm are paintings (src/assets/scenery), laid out as strips that repeat and slide past at
    different speeds, and faded towards the sky the further away they are. The ground, its small growth and the sun are drawn here. No outlines,
    so the characters in front always stand out. Nothing is loaded until sight() asks for it; until then there is a plain sky. */
@@ -12,14 +12,17 @@ const filled = c => {
 }
 const fetched = async n => { const r = await fetch(new URL(URLS[`../../assets/scenery/${n}.webp`], import.meta.url)); if (!r.ok) throw Error(n + ' ' + r.status); return createImageBitmap(await r.blob()) }
 /** Gets the paintings of a realm. Two realms are kept: the one he is in and the one he goes to. */
-const sight = i => {
-  const id = REALMS[i].id, was = SEEN.get(id); if (was) { SEEN.delete(id); SEEN.set(id, was); return was.done }
-  const o = {}; SEEN.set(id, o); o.done = Promise.all(['sky', 'bits', 0, 1, 2, 3].map(n => fetched(`${i}-${n}`))).then(async ([sky, bits, ...sheets]) => {
+const sight = (i, veil) => {
+  const R = under(i, veil), id = R.key ?? R.id, was = SEEN.get(id); if (was) { SEEN.delete(id); SEEN.set(id, was); return was.done }
+  const o = {}; SEEN.set(id, o); o.done = Promise.all(['sky', 'bits', 0, 1, 2, 3].map(n => fetched(`${i}-${n}`))).then(async ([day, bits, ...sheets]) => {
+    const sky = R.veil ? await hung(day, R.veil, true) : day; if (R.veil) for (const [n, c] of sheets.entries()) sheets[n] = await hung(c, R.veil)
     // The far strips are a third empty sky. Cut off, they take less memory and less work in every picture.
-    const layers = await Promise.all(sheets.map(async (c, n) => { const [y, h] = filled(c), m = misty(c, n, y, h, REALMS[i]), o = await createImageBitmap(m), k = (HZ + 6) / c.height; o.y = y * k; o.h = h * k; c.close(); m.width = m.height = 0; return o })); Object.assign(o, { sky, bits, layers }); for (const [k, v] of SEEN) { if (SEEN.size <= 2) break; if (!v.sky) continue; SEEN.delete(k); for (const c of [v.sky, v.bits, ...v.layers]) c.close(); for (const [n, S] of SCENES) if (S.id === k) { drop(S); SCENES.delete(n) } }
+    const layers = await Promise.all(sheets.map(async (c, n) => { const [y, h] = filled(c), m = misty(c, n, y, h, R), o = await createImageBitmap(m), k = (HZ + 6) / c.height; o.y = y * k; o.h = h * k; c.close(); m.width = m.height = 0; return o })); Object.assign(o, { sky, bits, layers }); for (const [k, v] of SEEN) { if (SEEN.size <= 2) break; if (!v.sky) continue; SEEN.delete(k); for (const c of [v.sky, v.bits, ...v.layers]) c.close(); for (const [n, S] of SCENES) if (S.id === k) { drop(S); SCENES.delete(n) } }
   }).catch(e => { SEEN.delete(id); throw e }); return o.done
 }
 /* Low over the ground hangs a pale mist, thickest in the middle distance: it takes the detail and the colour out of what stands right behind the fighters. Painted into the strips once, so it costs nothing later. MIST: how much of it lies over each strip, far to near, where it meets the ground. */
+/** A painting under the sky of a later lap: dyed in its colour, and darker. Done once, like the mist. */
+const hung = async (c, V, sky) => { const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; const g = o.getContext('2d'), all = f => { g.fillStyle = f; g.fillRect(0, 0, o.width, o.height) }; g.drawImage(c, 0, 0); g.globalCompositeOperation = 'color'; g.globalAlpha = .62; all(V.wash); g.globalCompositeOperation = 'source-over'; g.globalAlpha = sky ? V.dim + .14 : V.dim; all(V.deep); g.globalAlpha = 1; if (!sky) { g.globalCompositeOperation = 'destination-in'; g.drawImage(c, 0, 0) } const b = await createImageBitmap(o); c.close(); o.width = o.height = 0; return b }
 const MIST = [.62, .66, .6, .34], LIGHT = [.46, .4] // and how much of it the two strips of ground behind him take on
 const misty = (c, i, y, h, R) => { const o = document.createElement('canvas'); o.width = c.width; o.height = h; const g = o.getContext('2d'), k = c.height / (HZ + 6), q = g.createLinearGradient(0, 70 * k - y, 0, (HZ - 4) * k - y); g.drawImage(c, 0, -y); q.addColorStop(0, R.mist + '00'); q.addColorStop(.62, R.mist + hexa(MIST[i] * .7)); q.addColorStop(1, R.mist + hexa(MIST[i])); g.globalCompositeOperation = 'source-atop'; g.fillStyle = q; g.fillRect(0, 0, o.width, h); return o }
 const hexa = a => Math.round(a * 255).toString(16).padStart(2, '0')
@@ -36,7 +39,7 @@ const drop = S => { for (const c of [S.sun, S.glow, S.front, ...S.floor, ...S.ow
 // soft: for whoever draws without the graphics chip. Anything that lives there has to be fetched back, which waits for the live fight each time.
 // Such a set is not kept, and is given back with drop(): the fight may be on this same page (less motion), still showing the one that is kept.
 const paintScene = (R, s, soft) => {
-  const P = SEEN.get(R.id), ready = !!P?.sky, key = R.id + '@' + s.toFixed(3) + ready; if (!soft && SCENES.has(key)) return SCENES.get(key); while (!soft && SCENES.size) { const k = SCENES.keys().next().value; drop(SCENES.get(k)); SCENES.delete(k) }
+  const P = SEEN.get(R.key ?? R.id), ready = !!P?.sky, key = (R.key ?? R.id) + '@' + s.toFixed(3) + ready; if (!soft && SCENES.has(key)) return SCENES.get(key); while (!soft && SCENES.size) { const k = SCENES.keys().next().value; drop(SCENES.get(k)); SCENES.delete(k) }
   let z = R.id.length * 977 + R.id.charCodeAt(1) * 31; const rnd = (a = 1, b) => { z = (z * 16807 + 11) % 2147483647; const u = z / 2147483647; return b === undefined ? u * a : a + u * (b - a) }, keep = ST.boil; ST.boil = 0; begin(z % 3000)
   const sheet = (w = TW) => { const c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(H * s); const g = c.getContext('2d', soft); g.scale(s, s); g.px = s; g.lineJoin = 'round'; return g }, id = R.id, W0 = '#fff3d6', DK = tint(R.body, '#05030a', .4)
   const round = (g, x, fn) => { const k = ST.seed, q = z; for (const d of [-TW, 0, TW]) if (x + d > -260 && x + d < TW + 260) { ST.seed = k; z = q; g.save(); g.translate(x + d, 0); fn(g); g.restore() } }
@@ -71,6 +74,6 @@ const paintScene = (R, s, soft) => {
   // What passes in front stays below the feet (GY), so it never hides a fighter or a blow, and is as sparse in every realm.
   place(front, 5, H + 2, H + 8, 2.2, 3, id === 'eclipse' ? 1 : .5); front.globalCompositeOperation = 'source-atop'; front.fillStyle = tint(DK, R.ground, .3); front.globalAlpha = .6; front.fillRect(0, 0, TW, H)
   let glow = null; if (R.sun) { glow = document.createElement('canvas'); glow.width = glow.height = 256; const g = glow.getContext('2d', soft), q = g.createRadialGradient(128, 128, 15, 128, 128, 128); q.addColorStop(0, `rgba(${R.sun[4]},.75)`); q.addColorStop(.3, `rgba(${R.sun[4]},.26)`); q.addColorStop(1, `rgba(${R.sun[4]},0)`); g.fillStyle = q; g.fillRect(0, 0, 256, 256) }
-  ST.boil = keep; const S = { id, s, own, sky, sun, glow, D: R.sun ? R.sun[2] * 6 : 0, layers: ready ? P.layers : [], floor: floor.map(g => trim(g.canvas, s, soft)), front: trim(front.canvas, s, soft) }; if (!soft) SCENES.set(key, S); return S
+  ST.boil = keep; const S = { id: R.key ?? id, s, own, sky, sun, glow, D: R.sun ? R.sun[2] * 6 : 0, layers: ready ? P.layers : [], floor: floor.map(g => trim(g.canvas, s, soft)), front: trim(front.canvas, s, soft) }; if (!soft) SCENES.set(key, S); return S
 }
 export { TW, SPEED, paintScene, drop, sight }

@@ -37,6 +37,7 @@ final class WidgetState {
     boolean diary = true;
     int level = 1, wave = 1, streak, chests, stored, dark = 0xFF0C2423;
     float part;
+    String foe = "", next = "";
     final List<Habit> habits = new ArrayList<>();
 
     static LocalDate day(long now) {
@@ -73,6 +74,8 @@ final class WidgetState {
         }
         if (d == null) return s;
         s.streak = exact ? d.optInt("streak") : 0;
+        s.foe = exact ? d.optString("foe") : "";
+        s.next = exact ? d.optString("next") : "";
         JSONArray list = d.optJSONArray("habits");
         for (int i = 0; list != null && i < list.length(); i++) {
             JSONObject o = list.optJSONObject(i);
@@ -119,7 +122,12 @@ final class WidgetState {
             String own = all == null ? "" : all.optString(stored - 1);
             return own.isEmpty() ? "Tap to unleash " + stored + (stored == 1 ? " habit" : " habits") : own;
         }
-        return chests > 0 ? say("chests", chests + (chests == 1 ? " chest" : " chests") + " to open") : null;
+        if (chests > 0) return say("chests", chests + (chests == 1 ? " chest" : " chests") + " to open");
+        // The boss of the day, and once nothing is open any more the one after him.
+        boolean open = false;
+        for (Habit h : habits) open |= !h.done();
+        String who = open ? foe : next;
+        return who.isEmpty() ? null : say(open ? "foe" : "next", open ? "Boss of the day: {foe}" : "Next up: {foe}").replace("{foe}", who);
     }
 
     /** What the app calls this, or the English for it. */

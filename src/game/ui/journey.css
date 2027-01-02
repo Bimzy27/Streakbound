@@ -1,0 +1,5 @@
+/* The seven realms and the laps through them. */
+.law { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; } .law > div { min-width: 0; } .law h2 { margin: 0 0 2px; } .law p { margin: 0; } .law small { opacity: .8; } .law.later { margin: 14px 0 0; opacity: .86; }
+.rule { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; } .rule > :first-child { flex: none; } .rule > span { min-width: 0; } .rule b, .rule small { display: block; } .rule small { opacity: .8; } .law.three { padding-block: 10px; } .law.three .rule { margin: 0; }
+/* The same pictures under the sky of a later lap, near to what art/realms.js does in the fight. */
+.veil-1 { filter: brightness(.66) saturate(.6) hue-rotate(8deg) contrast(1.05); } .veil-2 { filter: sepia(.7) hue-rotate(-52deg) saturate(1.8) brightness(.62); } .veil-3 { filter: sepia(.5) hue-rotate(95deg) saturate(1.1) brightness(.72); }

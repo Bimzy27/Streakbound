@@ -14,6 +14,7 @@ import { freeKeys, isDesk, tickNth, useDesk } from './lib/desk'
 import { closeTopSheet, lying, toast, Toasts } from './components/ui'
 import { Home } from './screens/Home'
 import { Calendar, Trends } from './screens/Trends'
+import { Chronicle, Scribe } from './screens/Chronicle'
 import { Habits } from './screens/Habits'
 import { HabitPage } from './screens/Habit'
 import { Friends, FriendsKeeper } from './screens/Friends'
@@ -38,6 +39,7 @@ import { LAB } from './lib/lab'
 import { Safe } from './game/ui/bits'
 import { raceOf } from './game/rules/races'
 import { Unlock } from './game/ui/Unlock'
+import { Story } from './game/ui/Story'
 import { Return } from './game/ui/Return'
 import { PackNews } from './game/ui/Patron'
 import { useGlints } from './components/juice'
@@ -57,7 +59,7 @@ import { Music } from './game/ui/Music'
 import './desk.css'
 
 /** Habits is real life, Game is what it feeds, and the Store is the game's shop, hidden for now (lib/flags.ts). Whatever comes next is a tile on one of the two sides. */
-const HABITS = ['home', 'habits', 'habit', 'food', 'body', 'calendar', 'trends', 'friends', 'settings'] as const, GAME = ['hero', 'gear', 'wardrobe', 'talents', 'spells', 'train', 'trades', 'study', 'feathers', 'dungeons', 'march', 'oath', 'artifact', 'rivals', 'weekly', 'pets', 'hunt', 'daily', 'invite', 'store', 'journey', 'relics', 'book', 'ranks', 'clans', 'stats'] as const
+const HABITS = ['home', 'habits', 'habit', 'food', 'body', 'calendar', 'trends', 'chronicle', 'friends', 'settings'] as const, GAME = ['hero', 'gear', 'wardrobe', 'talents', 'spells', 'train', 'trades', 'study', 'feathers', 'dungeons', 'keep', 'march', 'oath', 'artifact', 'rivals', 'weekly', 'pets', 'hunt', 'daily', 'invite', 'store', 'journey', 'relics', 'book', 'ranks', 'clans', 'stats'] as const
 const STORE = shown('store')
 export type Tab = (typeof HABITS)[number] | (typeof GAME)[number]
 const inGame = (t: Tab) => (GAME as readonly string[]).includes(t)
@@ -139,18 +141,20 @@ export function App() {
       {at.tab === 'habit' && <HabitPage key={k} s={s} id={at.start} />}
       {at.tab === 'calendar' && <Calendar s={s} go={go} />}
       {at.tab === 'trends' && <Trends s={s} go={go} />}
+      {at.tab === 'chronicle' && <Safe><Chronicle key={k} s={s} start={at.start} /></Safe>}
       {at.tab === 'friends' && <Safe><Friends s={s} go={go} /></Safe>}
       {at.tab === 'hero' && <Safe><Camp s={s} go={go} /></Safe>}
-      {game && at.tab !== 'hero' && <Safe><FeaturePage key={at.tab} s={s} id={at.tab} onBack={back} go={go} /></Safe>}
+      {game && at.tab !== 'hero' && <Safe><FeaturePage key={k} s={s} id={at.tab} onBack={back} go={go} /></Safe>}
       {at.tab === 'food' && <Food key={k} s={s} go={go} start={at.start} given={at.given} />}
       {at.tab === 'body' && <Body key={k} s={s} go={go} start={at.start} />}
       {at.tab === 'settings' && <Settings s={s} onBack={back} />}
     </main>
     <TimeKeeper s={s} />
-    <Safe><Keeper s={s} /></Safe>
+    <Safe><Keeper s={s} /></Safe><Safe quiet><Scribe s={s} /></Safe>
     {game && <Safe quiet><Music s={s} craft={at.tab === 'trades'} /></Safe>}
     <Safe quiet><Return s={s} go={go} quiet={!!at.given || !!at.start || calm} /></Safe>
     <Safe quiet><Unlock s={s} at={at.start ? 'settings' : at.tab} go={go} /></Safe>
+    <Safe quiet><Story s={s} at={at.start ? 'settings' : at.tab} /></Safe>
     {!calm && <Safe quiet><SwapNews s={s} /></Safe>}
     <Safe quiet><Milestones s={s} /><Secure s={s} /></Safe>
     {game && <Safe quiet><PackNews s={s} go={go} /></Safe>}

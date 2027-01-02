@@ -94,7 +94,7 @@ const ACTS = [
     ['Fishing', async () => { await top(); await tap(page.getByRole('tab', { name: /^Fishing/ }), 500); await guide(800); await tap(/^Cast/, 0); await button('Pull!').waitFor(); await wait(700); await button('Pull!').click({ force: true, timeout: 500 }).catch(() => { /* too late: the fish comes in by itself, only smaller */ }); await page.locator('.waterside .catch').waitFor(); await wait(1500); await back() }],
     ['A dungeon run', async () => { await tile('Dungeons', 900); await tap(/^Enter /, 700); const r = page.locator('.delve'); for (let i = 1; i <= 3; i++) { await r.getByText(`Room ${i} of 3`).waitFor(); await wait(200); await tap(r.locator('.offer').first(), 200) } await r.locator('.outcome').waitFor({ timeout: 20000 }); await wait(1000); await tap('Done', 300); await back() }],
     ['Pets', async () => { await tile('Pets', 900); const met = page.getByRole('dialog', { name: 'A new pet' }); await wait(400); while (await met.count()) await tap(met.getByRole('button', { name: 'Walk with me' }), 700); await tap(/^Feed to level/, 1000); await back(); await top(); await wait(900) }],
-    ['Workshop', async () => { await tile('Workshop', 1500); await back() }]
+    ['Workshop', async () => { await tile('Training', 700); await tap(page.getByRole('tab', { name: 'Workshop' }), 1500); await back() }]
   ] },
   { id: 'end', name: 'The end of the game', says: 'Level 60, with everything open', ready: async () => { await load('Everything maxed', 'ogre'); await tab('Game', 2500) }, steps: [
     ['The fight, fully geared', async () => { await wait(2500) }],

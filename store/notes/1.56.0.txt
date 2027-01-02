@@ -1,0 +1,128 @@
+<en-US>
+• A boss for every day: each habit breaks a piece off, and a full day brings it down.
+• One card says what to do next, and "Make camp" does every chore with one tap.
+• Build a stronghold on a hill of your own.
+• A chronicle with a page for each month.
+• After the seventh realm the world changes: new skies, new rules.
+• Something is putting out the sun. Find out who.
+</en-US>
+<de-DE>
+• Jeden Tag ein Boss: Jede Gewohnheit bricht ein Stück heraus, ein voller Tag bringt ihn zu Fall.
+• Eine Karte sagt, was als Nächstes dran ist. „Lager aufschlagen“ erledigt alles Übrige mit einem Tipp.
+• Bau eine Festung auf deinem eigenen Hügel.
+• Eine Chronik mit einer Seite für jeden Monat.
+• Nach dem siebten Reich ändert sich die Welt: neue Himmel, neue Regeln.
+• Etwas löscht die Sonne aus. Finde heraus, wer.
+</de-DE>
+<es-ES>
+• Un jefe cada día: cada hábito le arranca un trozo y un día completo lo derriba.
+• Una tarjeta te dice qué sigue, y «Acampar» hace todas las tareas con un toque.
+• Construye una fortaleza en tu propia colina.
+• Una crónica con una página para cada mes.
+• Tras el séptimo reino el mundo cambia: nuevos cielos, nuevas reglas.
+• Algo está apagando el sol. Descubre quién.
+</es-ES>
+<fr-FR>
+• Un boss chaque jour : chaque habitude lui arrache un morceau, une journée complète le fait tomber.
+• Une carte te dit quoi faire ensuite, et « Monter le camp » règle toutes les corvées d’un geste.
+• Bâtis une forteresse sur ta propre colline.
+• Une chronique avec une page par mois.
+• Après le septième royaume, le monde change : nouveaux ciels, nouvelles règles.
+• Quelque chose éteint le soleil. Découvre qui.
+</fr-FR>
+<it-IT>
+• Un boss ogni giorno: ogni abitudine ne stacca un pezzo, una giornata piena lo abbatte.
+• Una carta ti dice cosa fare adesso, e «Fai il campo» sbriga tutto con un tocco.
+• Costruisci una fortezza sulla tua collina.
+• Una cronaca con una pagina per ogni mese.
+• Dopo il settimo regno il mondo cambia: nuovi cieli, nuove regole.
+• Qualcosa sta spegnendo il sole. Scopri chi.
+</it-IT>
+<pt-BR>
+• Um chefe por dia: cada hábito arranca um pedaço, e um dia completo o derruba.
+• Um cartão diz o que fazer agora, e "Montar acampamento" faz todas as tarefas com um toque.
+• Construa uma fortaleza na sua própria colina.
+• Uma crônica com uma página para cada mês.
+• Depois do sétimo reino, o mundo muda: novos céus, novas regras.
+• Algo está apagando o sol. Descubra quem.
+</pt-BR>
+<pl-PL>
+• Boss na każdy dzień: każdy nawyk odłupuje kawałek, a pełny dzień go powala.
+• Jedna karta mówi, co dalej, a „Rozbij obóz” załatwia wszystkie drobiazgi jednym dotknięciem.
+• Zbuduj twierdzę na własnym wzgórzu.
+• Kronika ze stroną na każdy miesiąc.
+• Po siódmej krainie świat się zmienia: nowe niebo, nowe zasady.
+• Coś gasi słońce. Odkryj, kto to.
+</pl-PL>
+<ru-RU>
+• Босс на каждый день: каждая привычка откалывает кусок, а полный день валит его.
+• Одна карточка подскажет, что дальше, а «Разбить лагерь» сделает все мелкие дела одним касанием.
+• Построй крепость на своём холме.
+• Летопись со страницей на каждый месяц.
+• После седьмого царства мир меняется: новое небо, новые правила.
+• Кто-то гасит солнце. Узнай, кто.
+</ru-RU>
+<tr-TR>
+• Her güne bir patron: her alışkanlık ondan bir parça koparır, dolu bir gün onu devirir.
+• Tek bir kart sırada ne olduğunu söyler, "Kamp kur" bütün işleri tek dokunuşla yapar.
+• Kendi tepende bir kale kur.
+• Her ay için bir sayfası olan bir tarihçe.
+• Yedinci diyardan sonra dünya değişir: yeni gökler, yeni kurallar.
+• Bir şey güneşi söndürüyor. Kim olduğunu bul.
+</tr-TR>
+<id>
+• Bos setiap hari: tiap kebiasaan mematahkan satu bagian, hari penuh menjatuhkannya.
+• Satu kartu memberi tahu langkah berikutnya, dan "Berkemah" membereskan semua tugas dengan sekali ketuk.
+• Bangun benteng di bukitmu sendiri.
+• Kronik dengan satu halaman untuk tiap bulan.
+• Setelah alam ketujuh, dunia berubah: langit baru, aturan baru.
+• Sesuatu memadamkan matahari. Cari tahu siapa.
+</id>
+<vi>
+• Mỗi ngày một trùm: mỗi thói quen đánh vỡ một mảnh, một ngày trọn vẹn hạ gục nó.
+• Một thẻ cho biết việc tiếp theo, và "Dựng trại" làm hết việc vặt chỉ với một chạm.
+• Xây thành trì trên ngọn đồi của riêng bạn.
+• Biên niên sử với một trang cho mỗi tháng.
+• Sau vương quốc thứ bảy, thế giới thay đổi: bầu trời mới, luật mới.
+• Có kẻ đang dập tắt mặt trời. Hãy tìm ra đó là ai.
+</vi>
+<hi-IN>
+• हर दिन एक बॉस: हर आदत उसका एक टुकड़ा तोड़ती है, और पूरा दिन उसे गिरा देता है।
+• एक कार्ड बताता है कि आगे क्या करें, और "पड़ाव डालें" एक टैप में सारे काम कर देता है।
+• अपनी पहाड़ी पर गढ़ बनाएँ।
+• हर महीने के एक पन्ने वाला वृत्तांत।
+• सातवें लोक के बाद दुनिया बदलती है: नया आसमान, नए नियम।
+• कोई सूरज को बुझा रहा है। पता लगाएँ कौन।
+</hi-IN>
+<ja-JP>
+• 毎日ひとりのボス：習慣をこなすたびに体力が砕け、全部やれば倒せます。
+• 次にやることをカードがお知らせ。「野営する」で雑務はワンタップ。
+• 自分の丘に砦を建てよう。
+• 月ごとに1ページの年代記。
+• 七つ目の領域の先で世界が変わります：新しい空、新しいルール。
+• 何者かが太陽を消そうとしています。
+</ja-JP>
+<ko-KR>
+• 매일 새로운 보스: 습관마다 한 조각씩 부서지고, 하루를 다 채우면 쓰러집니다.
+• 카드 한 장이 다음 할 일을 알려 주고, '야영하기'가 잔일을 한 번에 끝냅니다.
+• 나만의 언덕에 요새를 지으세요.
+• 달마다 한 쪽씩 쌓이는 연대기.
+• 일곱 번째 영역을 지나면 세상이 바뀝니다: 새 하늘, 새 규칙.
+• 누군가 태양을 끄고 있습니다.
+</ko-KR>
+<zh-CN>
+• 每天一位首领：每完成一个习惯就击碎一块，全部完成就能击倒它。
+• 一张卡片告诉你下一步，“扎营”一键完成所有杂务。
+• 在自己的山丘上建造要塞。
+• 每月一页的编年史。
+• 第七个领域之后，世界会改变：新的天空，新的规则。
+• 有人正在熄灭太阳。
+</zh-CN>
+<zh-TW>
+• 每天一位首領：每完成一個習慣就擊碎一塊，全部完成就能擊倒它。
+• 一張卡片告訴你下一步，「紮營」一鍵完成所有雜務。
+• 在自己的山丘上建造要塞。
+• 每月一頁的編年史。
+• 第七個領域之後，世界會改變：新的天空，新的規則。
+• 有人正在熄滅太陽。
+</zh-TW>

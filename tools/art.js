@@ -302,6 +302,15 @@ const SHOWS = {
       if (boss) { const e = f.E[0], much = 96 * e.big / (f.shot0?.h ? 88 : 88), need0 = wave % 50 ? [1.7, 2.1] : [2.3, 2.8], from = e.x - 50 * e.big, to = e.x + 50 * e.big; if (much < need0[0] || much > need0[1]) wrong.push(`The boss of realm ${r} is ${much.toFixed(1)} times the hero`); if (from < f.hx + 8) wrong.push(`The boss of realm ${r} stands on the hero`); if (to > f.W) wrong.push(`The boss of realm ${r} is cut off`) }
     } console.log('light behind the fighters, of 100: ' + said.join(', ')); if (wrong.length) throw Error(wrong.join('\n'))
   },
+  /** The seven realms under the sky of each later lap (rules/laps.ts), with the blow bosses only have there. Fails when it is too dark or too bright behind the fighters. */
+  laps: async () => {
+    const wrong = [], w = 361, h = 281
+    for (const veil of [1, 2, 3]) for (let r = 0; r < 7; r++) {
+      const c = mk(w, h), race = RACES[(r + veil) % 6], gear = SET(r), wave = 1050 * veil + r * 150 + 50, g = c.getContext('2d', { willReadFrequently: true }); await sight(r, veil); await need([...heroPieces(hero(race), gear), ...lairPieces(sideOf(hero(race)), r, true), ...[6, 7, 8].map(n => `boss${r}-${n}`)])
+      const f = new Fight(c, { app: true, tier: 1, realm: r, veil, gear, race, might: 200, room: { w, h, d: 1, top: 98 } }); f.g = g; f.g.setTransform(f.u, 0, 0, f.u, 0, 0); f.scenery(); const d = g.getImageData(0, Math.round((GY - 62) * f.u), w, Math.round(78 * f.u)).data; let n = 0; for (let i = 0; i < d.length; i += 4) n += d[i] * .299 + d[i + 1] * .587 + d[i + 2] * .114; n = n / d.length * 4 / 2.55; if (n < 36 || n > 66) wrong.push(`It is ${n.toFixed(0)} light behind the fighters of realm ${r} under sky ${veil}`)
+      f.sheet = { miss: 0, dodge: .12, parry: .1, block: .15, health: 480, absorb: .2, dps: 34 }; f.on(wave, .4, veil !== 1 || r % 2 > 0, false); f.E = []; f.wave = r; f.spawn(f.hx + 190); for (let i = 0; i < 100; i++) f.step(1 / 60); f.atk = null; f.queue = []; f.c = { ...f.c, sw: f.holdAt, rot: 0, ox: 0, jy: 0 }; f.since = 9; f.card = 0; f.P = []; f.arcs = []; f.trail = []; f.E.forEach(e => { e.id = 0; e.age = (.7 + veil * .07) / .38 / 2.1 }); f.draw()
+    } if (wrong.length) throw Error(wrong.join('\n'))
+  },
   /** The boss of each realm as a shadow, for one that is still to come (drawShadow). */
   shadows: async () => { for (let r = 0; r < 7; r++) { const c = mk(240, 250); c.style.background = ['#123', '#1c2547'][r % 2]; await ART.drawShadow(c, r) } },
   /** The moments in which the camera comes close (art/moments.js), each from its beginning to its end: a habit, the first one of the day, its blow on a boss that stands there, on one that steps in for it, the last piece, a boss that comes and the one that falls, something new to wear, a level, and a rush through waves. Fails when he does not get close, when the camera does not go back, or when somebody waits for ever. */

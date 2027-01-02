@@ -58,13 +58,25 @@ export const TUNING = {
   // The fight with a boss takes `secs` at most. He wins when his Power would have worn it down within `hold`, or else he falls after `falls` and goes back to the waves before it.
   // Only habits leave wounds that stay, so whoever keeps any of them gets past in the end. A longer hold makes every boss easier.
   duel: { hold: 3600, secs: 60, falls: 45 },
+  // Later laps through the realms (laps.ts). hoard: gold of every fifth wave. tough and bounty: how much longer a boss takes, and the gold for it. push: how much further habits push.
+  // days: three days each month with something different (days.ts). Gold for bosses that are a little tougher.
+  // The stronghold (keep.ts). Each step about five times the last, so the first stand within days and the last after about four months. beacon: of each goods, `more` of that again for each level, and hours of gold.
+  keep: {
+    works: {
+      keep: [{ mine: 2000, wood: 2000 }, { mine: 250_000, wood: 150_000 }], lamp: [{ fish: 300 }, { fish: 1500 }, { fish: 8000 }, { fish: 40_000 }, { fish: 120_000 }], tree: [{ wood: 500 }, { wood: 3000 }, { wood: 15_000 }, { wood: 80_000 }, { wood: 250_000 }],
+      wall: [{ mine: 1000 }, { mine: 6000 }, { mine: 30_000 }, { mine: 150_000 }, { mine: 500_000 }], tower: [{ mine: 4000, wood: 2000 }, { mine: 25_000, wood: 12_000 }, { mine: 120_000, wood: 50_000 }, { mine: 400_000, wood: 150_000 }], gate: [{ mine: 10_000, wood: 5000 }, { mine: 200_000, wood: 80_000 }],
+      smoke: [{ fish: 3000, wood: 3000 }, { fish: 60_000, wood: 60_000 }], mill: [{ wood: 8000 }, { wood: 200_000 }], statue: [{ mine: 60_000 }, { mine: 700_000 }]
+    } as Record<'keep' | 'wall' | 'gate' | 'tower' | 'mill' | 'smoke' | 'tree' | 'statue' | 'lamp', { mine?: number; wood?: number; fish?: number }[]>,
+    beacon: { mine: 300_000, wood: 100_000, fish: 60_000 }, more: 0.5, hours: 6
+  },
+  laps: { hoard: 5, tough: 1.6, bounty: 5, push: 0.2 }, days: { gold: 2, tough: 1.4 },
   surgeHours: 12, // a full day of habits also pushes him this far ahead on the spot
   // Power for the rest of the day from today's habits, and from momentum
   spirit: { today: 0.15, perFlame: 0.01 },
   heart: 0.025, stone: 0.03, horn: 0.015, // all attributes, per level of these relics
   // The wave that brings each system in, one at a time, and after them the later vows (LATER in chapters.ts). Always a wave, never a number of days, asked for by the owner.
-  // Whoever opened something under earlier numbers keeps it (keptOf in chapters.ts). A steady player is at 700 after two weeks, 1100 after three or four, 1400 after a month and 2000 after six to eight weeks.
-  opens: { spells: 11, feathers: 31, hunt: 41, relics: 51, weekly: 111, dungeons: 131, mine: 151, study: 231, wood: 401, fish: 551, march: 701, hand: 901, oath: 1101, table: 1301, rivals: 1401, old: 1551, artifact: 1801, twin: 2001 },
+  // Rivals come in the second week, asked for by the owner on 2 Jan 2027. Whoever opened something under earlier numbers keeps it (keptOf in chapters.ts). A steady player is at 700 after two weeks, 1100 after three or four, 1400 after a month and 2000 after six to eight weeks.
+  opens: { spells: 11, feathers: 31, hunt: 41, relics: 51, weekly: 111, dungeons: 131, mine: 151, study: 231, rivals: 361, wood: 401, fish: 551, keep: 651, march: 701, hand: 901, oath: 1101, table: 1301, old: 1551, artifact: 1801, twin: 2001 },
   // No upgrade can go past his level, and only habits raise his level. This is what keeps habits in charge.
   cap: { train: (level: number) => level + 2, forge: (level: number) => Math.min(15, 1 + Math.floor(level / 2)), study: (level: number) => Math.min(25, 1 + Math.floor(level / 2)), tool: (level: number) => level + 2, hall: (level: number) => 1 + Math.floor(level / 2), pet: (level: number) => 1 + Math.floor(level / 2), spell: (level: number) => 3 + Math.floor(level * .6) },
   // The trainer (drills.ts). each: of its attribute, per lesson. drills: the wave that opens one, what a lesson adds, and how many times the plain price it costs.

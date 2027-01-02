@@ -10,11 +10,12 @@ import { deedsOn } from '../game/rules/signals'
 import { gemsOf } from '../game/rules/purse'
 import { bestStreak } from '../game/rules/standing'
 import { toolCost, TRADES, tradeView } from '../game/rules/trades'
+import { BEACON, builtOf, nextOf, PARTS, partsOf, spareOf, WORKS } from '../game/rules/keep'
 import { artOf, effortOf as artEffortOf, lent } from '../game/rules/artifact'
 import { bookOf } from '../game/rules/book'
 import { collected } from '../game/rules/wardrobe'
 import { bookStars, FISH } from '../game/rules/water'
-import { LATER } from '../game/rules/chapters'
+import { isOpen, LATER } from '../game/rules/chapters'
 import { growAll, loose, NODES, skillsOf } from '../game/rules/tree'
 import { gather } from '../game/rules/layers'
 import { FOES, foundIn, RANKS, ranksOf } from '../game/rules/spoils'
@@ -84,6 +85,8 @@ export function checks(all: Played[], today: DateKey, seen = all): Check[] {
   const stuck = all.filter(p => { const now = p.lines.at(-1), was = now && [...p.lines].reverse().find(l => l.day <= addDays(now.day, -7)); return now && was && now.day >= addDays(today, -1) && mean(p.lines.filter(l => l.day > was.day).map(l => l.effort)) >= 40 && now.level === was.level && now.rank === was.rank })
   add('Nobody who tries is stuck', !stuck.length, stuck.length ? `No new level or rank for a week in spite of habits: ${stuck.map(p => p.bot.name).join(', ')}.` : 'Everyone who kept habits this week gained a level or a rank.')
   const rich = all.filter(p => p.bot.spends !== 'never' && p.bot.spends !== 'gear' && (p.lines.at(-1)?.gold ?? 0) > 50_000 && (p.lines.at(-1)?.gold ?? 0) > toolCost(Math.min(...TRADES.map(t => p.s.game.tools?.[t.id] ?? 0)))); add('Gold has a use', rich.length < 3, rich.length ? `${rich.length} bots who buy every upgrade hold over 50,000 gold and more than their next tool costs: ${rich.map(p => `${p.bot.name} ${num(p.lines.at(-1)!.gold)}`).slice(0, 4).join(', ')}.` : 'Nobody who spends is sitting on more than their next tool costs.')
+  // Goods pile up once gear, halls and dishes are as far as the level allows. The stronghold takes what is spare: nobody may sit on twice what the next thing to build with it costs.
+  { const lords = all.filter(p => p.bot.spends !== 'never' && p.bot.spends !== 'gear' && isOpen(p.s.game, 'keep')), sits = lords.flatMap(p => { const g = p.s.game, has = spareOf(g); return TRADES.filter(t => has[t.id] > 2 * Math.min(...[...WORKS, BEACON].map(w => nextOf(g, w)?.[t.id] ?? Infinity))).map(t => `${p.bot.name} ${num(has[t.id])} ${t.stuff}`) }), most = lords.reduce((a, p) => partsOf(p.s.game) > partsOf(a.s.game) ? p : a, lords[0]); add('Goods have a use', lords.length ? sits.length < 3 : null, lords.length ? `${lords.length} bots build a stronghold. The furthest is ${most.bot.name} with ${partsOf(most.s.game)} of ${PARTS} parts${builtOf(most.s.game, 'beacon') ? ` and the beacon at level ${builtOf(most.s.game, 'beacon')}` : ''}. ${sits.length ? `More than twice the next price lies around at ${sits.slice(0, 4).join(', ')}.` : 'Nobody holds more than twice what the next thing to build costs.'}` : `The stronghold opens at wave ${T.opens.keep}.`) }
   // The trainer takes the gold that comes in later on: something new to learn all along, and never everything learned.
   if (s) { const g = s.s.game, n = s.lines.at(-1)?.n ?? 0, open = TRACKS.filter(t => teaches(g, t)), cap = T.cap.train(s.lines.at(-1)?.level ?? 1), full = open.filter(t => (g.train[t.id] ?? 0) >= cap).length, begun = open.filter(t => g.train[t.id]).length; add('The trainer always has more to teach', n < 21 ? null : open.length >= 9 && begun >= open.length * .6 && full < open.length, `After ${n} days the trainer teaches ${s.bot.name} ${open.length} of ${TRACKS.length} drills. ${begun} are begun in this climb and ${full} are as far as the level allows. Wanted: nine drills in three weeks, most of them in use, and never all of them full.`) }
   // The workshop: a new upgrade opens every few days, and the one at the bottom after about six weeks of it, not after a year.

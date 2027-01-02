@@ -1,3 +1,4 @@
+import { LAPS } from './laps'
 import { describe, expect, it } from 'vitest'
 import type { Habit, State } from '../../lib/types'
 import { addDays, midnight } from '../../lib/dates'
@@ -21,7 +22,7 @@ describe('what opens', () => {
   it('a hero from before has seen everything he has, and hears of what comes next', () => {
     const { news: _, ...old } = at(fresh(), 240), g = begin(old, D, T0); expect(untold(g)).toEqual({ big: [], small: [] }); expect(isNew(g, 'spells')).toBe(false); expect(untold(at(g, 401)).big).toEqual(['wood']); expect(isNew(at(g, 401), 'trades')).toBe(true); expect(begin(g, D, T0)).toBe(g)
   })
-  it('every system has a wave and a page, and each page is marked at once', () => { const g = at({ ...fresh(), march: {} as Game['march'], oath: {} as Game['oath'], rivals: {} as Game['rivals'], weekly: {} as Game['weekly'] }, 9999), all = openNow(g); expect(all).toHaveLength(Object.keys(T.opens).length + 12); for (const id of all) { expect(waveOf(id)).toBeGreaterThan(1); expect(isNew(visit(g, pageOf(id)), pageOf(id))).toBe(false) } })
+  it('every system has a wave and a page, and each page is marked at once', () => { const g = at({ ...fresh(), march: {} as Game['march'], oath: {} as Game['oath'], rivals: {} as Game['rivals'], weekly: {} as Game['weekly'] }, 9999), all = openNow(g); expect(all).toHaveLength(Object.keys(T.opens).length + 12 + LAPS.length); for (const id of all) { expect(waveOf(id)).toBeGreaterThan(1); expect(isNew(visit(g, pageOf(id)), pageOf(id))).toBe(false) } })
   it('two devices know together what each of them has seen', () => {
     expect(joinNews({ a: 1, b: 2 }, { a: 2, c: 1 })).toEqual({ a: 2, b: 2, c: 1 }); expect(joinNews(undefined, { a: 1 })).toEqual({ a: 1 })
     const a = announce(at(fresh(), 45), ['spells']), b = visit(at(fresh(), 45), 'hunt'); expect(reconcile(a, b).news).toEqual({ hero: 2, spells: 1, hunt: 2 })

@@ -10,4 +10,15 @@ const REALMS = [
   { id: 'cinder', mist: '#f4d6c4', name: 'Cinder', sky: ['#460e28', '#971928', '#da2f27', '#e04a33'], sun: null, ground: '#2f1629', turf: '#512134', body: '#150708', body2: '#341210', face: '#66241a', rim: '#ffb056', foeRim: '#ff7a30', eye: '#ffe684', blade: ['#ffffff', '#fff0b4', '#ff9a2e', '#d63a0a'], amb: 'ember', boss: 'The Kiln King' },
   { id: 'eclipse', mist: '#e6dcf4', name: 'Last Eclipse', sky: ['#160f3a', '#2d1861', '#68379a', '#9062b1'], sun: [.6, 78, 40, '#050507', '255,226,160'], ground: '#17122a', turf: '#3d2b5d', body: '#0a090e', body2: '#29232f', face: '#4b4050', rim: '#fff3c8', foeRim: '#ffe28e', eye: '#ffffff', blade: ['#ffffff', '#fffae0', '#ffd96c', '#b8842a'], amb: 'star', boss: 'Your Shadow' }
 ]
-export { REALMS }
+/* The sky of the later laps (../rules/laps.ts), in the order of their laws: night, red moon, ghost light. wash: what it does to the paintings, air: what the mist turns to, moon: what stands in the sky in place of the sun and its light. */
+const VEILS = [null,
+  { wash: '#4f63ad', deep: '#060b2a', dim: .34, air: '#b4c4ee', moon: '#eef4ff', shine: '190,210,255' },
+  { wash: '#c2415a', deep: '#22040f', dim: .3, air: '#efb9b4', moon: '#ff5a4a', shine: '255,80,60' },
+  { wash: '#3f9a8c', deep: '#041f22', dim: .3, air: '#bfe8d6', moon: '#d2ffe2', shine: '130,255,200' }]
+const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), mix = (a, b, t) => '#' + hex(a).map((v, i) => Math.round(v + (hex(b)[i] - v) * t).toString(16).padStart(2, '0')).join(''), HUNG = new Map()
+/** A realm under another sky. Only the scenery changes: who lives there and what they wear stays as it is, so everybody stands out as before. */
+const under = (i, veil = 0) => {
+  const R = REALMS[i], V = VEILS[veil]; if (!V) return R; const key = R.id + '~' + veil, was = HUNG.get(key); if (was) return was
+  const sky = R.sky.map(c => mix(mix(c, V.wash, .55), V.deep, .35)), o = { ...R, key, veil: V, sky, mist: mix(R.mist, V.air, .7), ground: mix(mix(R.ground, V.wash, .3), V.deep, .2), turf: mix(R.turf, V.wash, .4), sun: R.sun && [...R.sun.slice(0, 3), R.id === 'eclipse' ? R.sun[3] : V.moon, V.shine] }; HUNG.set(key, o); return o
+}
+export { REALMS, under }

@@ -52,7 +52,7 @@ export function Portrait({ worn: all, stance, race, realm, tier, part, floor, be
 const STILLS = import.meta.glob<string>('../../assets/realms/*.webp', { eager: true, import: 'default', query: '?url' })
 /** The still picture of a realm, made from its scenery with `npm run art -- realms --save all`. */
 export const realmStill = (realm: number) => STILLS[`../../assets/realms/${realm}.webp`]
-export function RealmArt({ i }: { i: number }) { return <img className="realm-art" src={realmStill(i)} alt="" /> }
+export function RealmArt({ i, veil = 0 }: { i: number; veil?: number }) { return <img className={'realm-art' + (veil ? ' veil-' + veil : '')} src={realmStill(i)} alt="" /> }
 const PLACES = import.meta.glob<string>('../../assets/places/*.webp', { eager: true, import: 'default', query: '?url' })
 /** Where he fishes in a realm, and what the mine is made of there: four blocks side by side. */
 export const waterOf = (realm: number) => PLACES[`../../assets/places/water-${realm}.webp`]
@@ -73,7 +73,7 @@ export const Gem = ({ size = 16 }: { size?: number }) => size >= LARGE ? <Plain 
 export function Bar({ value, max, label, kind }: { value: number; max: number; label: string; kind: 'xp' | 'boss' | 'wave' | 'life' }) {
   const ref = useRef<HTMLDivElement>(null), at = max ? Math.min(1, Math.max(0, value / max)) : 0, was = useRef(at)
   useEffect(() => { const up = kind === 'boss' || kind === 'life' ? was.current > .02 && at > was.current + .3 : (at >= 1 && was.current < 1) || (at < was.current - .15 && was.current > .3); if (up) { flash(ref.current); if (kind === 'xp') burst(ref.current, { n: 9, reach: 34, size: 11, ms: 600 }) } was.current = at }, [at, kind])
-  return <div ref={ref} className={'gbar ' + kind} role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={value}><i style={{ transform: `translateX(${(at - 1) * 100}%)` }} /></div>
+  return <div ref={ref} className={'gbar ' + kind} role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={+value.toFixed(3)}><i style={{ transform: `translateX(${(at - 1) * 100}%)` }} /></div>
 }
 /** The highest title his outfits have earned him, and how far the next title is. A new title is a moment of its own. */
 export function Rank({ worn, title }: Pick<Game, 'worn' | 'title'>) {

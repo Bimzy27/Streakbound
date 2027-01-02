@@ -23,7 +23,7 @@
 .shaft { position: absolute; inset: 0 max(0px, 50% - 130px); background: linear-gradient(90deg, transparent 8%, rgb(255 226 140 / .28) 8% 26%, rgb(255 246 208 / .5) 26% 74%, rgb(255 226 140 / .28) 74% 92%, transparent 92%); } .plumes { display: flex; align-items: center; gap: 8px; } .plumes b { font: 400 2.25rem/1 var(--pix); color: #ffd45c; text-shadow: 0 3px 0 #0b0814; }
 
 /* ---- the day in short, under its habits */
-.daydone.daydone { grid-template-columns: minmax(0, 1fr); gap: 10px; } .daydone ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(98px, 1fr)); gap: 12px 8px; margin: 0; padding: 0; list-style: none; } .daydone li { display: grid; grid-template-rows: 38px auto; justify-items: center; align-items: center; gap: 5px; text-align: center; } .daydone b { font: 700 .9375rem/1.15 var(--head); }
+.daydone.daydone { grid-template-columns: minmax(0, 1fr); gap: 10px; } .daydone ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(74px, 1fr)); gap: 12px 6px; margin: 0; padding: 0; list-style: none; } .daydone li { display: grid; grid-template-rows: 38px auto; justify-items: center; align-items: center; gap: 5px; text-align: center; } .daydone b { font: 700 .9375rem/1.15 var(--head); }
 
 /* ---- keep your hero safe */
 .secure { display: grid; justify-items: center; gap: 12px; text-align: center; } .secure .big-hero { width: 100%; height: clamp(150px, 30dvh, 260px); } .secure p { margin: 0; font-size: 1.0625rem; line-height: 1.35; }

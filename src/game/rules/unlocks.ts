@@ -1,5 +1,6 @@
 import type { Game } from './types'
 import { isOpen } from './chapters'
+import { isLap, LAPS, lapSeen, lapWave } from './laps'
 import { teaches, TRACK, TRACKS } from './drills'
 import { TUNING as T } from './tuning'
 
@@ -12,13 +13,13 @@ export type News = Record<string, 1 | 2>
 const PART: Record<string, string> = { mine: 'trades', wood: 'trades', fish: 'trades', hand: 'feathers', table: 'feathers', old: 'feathers', twin: 'feathers' }
 const isDrill = (id: string) => id.startsWith('drill-'), isSmall = (id: string) => isDrill(id) || ['hand', 'table', 'old', 'twin'].includes(id)
 /** The page where it is found. */
-export const pageOf = (id: string) => isDrill(id) ? 'train' : PART[id] ?? id
+export const pageOf = (id: string) => isDrill(id) ? 'train' : isLap(id) ? 'journey' : PART[id] ?? id
 const LATE = TRACKS.filter(t => t.opens > 1)
 /** The wave that opens it. */
-export const waveOf = (id: string): number => isDrill(id) ? TRACK[id.slice(6)].opens : T.opens[id as keyof typeof T.opens]
-const ALL = [...Object.keys(T.opens), ...LATE.map(t => `drill-${t.id}`)].sort((a, b) => waveOf(a) - waveOf(b))
+export const waveOf = (id: string): number => isDrill(id) ? TRACK[id.slice(6)].opens : isLap(id) ? lapWave(id) : T.opens[id as keyof typeof T.opens]
+const ALL = [...Object.keys(T.opens), ...LATE.map(t => `drill-${t.id}`), ...LAPS].sort((a, b) => waveOf(a) - waveOf(b))
 /** Every system that is open by now, in the order of their waves. What is there from the first wave on is not in it. */
-export const openNow = (g: Game) => ALL.filter(id => isDrill(id) ? teaches(g, TRACK[id.slice(6)]) : isOpen(g, id))
+export const openNow = (g: Game) => ALL.filter(id => isDrill(id) ? teaches(g, TRACK[id.slice(6)]) : isLap(id) ? lapSeen(g, id) : isOpen(g, id))
 /** A hero from before there were announcements knows what he has. */
 export const knows = (g: Game): Game => g.news ? g : seeAll(g)
 export const seeAll = (g: Game): Game => ({ ...g, news: { ...g.news, ...Object.fromEntries(openNow(g).map(id => [id, 2 as const])) } })

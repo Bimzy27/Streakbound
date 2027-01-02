@@ -104,13 +104,14 @@ steps:
   - tap: { text: { equals: Back } }
   - await: { visible: { text: Fed by your habits }, timeout: 45000 }
   - run: ../../parts/news.yaml
+  # Trainer and Workshop share the tile Training since January 2027.
   - echo: Trainer
-  - tap: { text: { matches: '^Trainer' } }
+  - tap: { text: { matches: '^(Trainer|Training)' } }
   - wait: 2000
   - when: { hidden: { text: { equals: Back } } }
     steps:
       - echo: The tap got lost, tapping again
-      - tap: { text: { matches: '^Trainer' } }
+      - tap: { text: { matches: '^(Trainer|Training)' } }
   - await: { visible: { text: { equals: Back } }, timeout: 45000 }
   - assert: { hidden: { text: The game hit a problem } }
   - tap: { text: { equals: Back } }

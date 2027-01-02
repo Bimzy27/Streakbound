@@ -5,8 +5,10 @@ import { addDays, keyOf, midnight, range } from '../lib/dates'
 import { bookOf } from '../game/rules/book'
 import { collected } from '../game/rules/wardrobe'
 import { teaches, TRACKS } from '../game/rules/drills'
+import { builtOf, partsOf } from '../game/rules/keep'
 import { view } from '../game/rules/game'
 import { ownedItems } from '../game/rules/gear'
+import { hasTwist, LAP, lapAt } from '../game/rules/laps'
 import { mustHave } from '../game/rules/waves'
 import { TUNING as T } from '../game/rules/tuning'
 import { type Bot, LAUNCH } from './people'
@@ -50,7 +52,8 @@ export function rangeOf(m: Measure, n: number): Edge {
   if (m === 'rank') return [RANK.findLastIndex(r => r[1] <= n), RANK.findLastIndex(r => r[0] <= n)]
   const w: Edge = [Math.floor(between(WAVE, n, 1)), Math.ceil(between(WAVE, n, 2))]
   // Asked by the next boss. Between two of them nobody needs that much yet, so the edges give some room.
-  const boss = (x: number) => mustHave(Math.ceil(x / T.wave.perBoss) * T.wave.perBoss, 0); return m === 'wave' ? w : [boss(w[0]) / 3, boss(w[1]) * 3]
+  // The realms of later laps where bosses are tougher (laps.ts) are an exception nobody is measured by.
+  const boss = (x: number) => { const at = Math.ceil(x / T.wave.perBoss) * T.wave.perBoss; return mustHave(at, 0) / (hasTwist(at, 'giants') ? T.laps.tough : 1) ** (1 / T.wave.steep) }; return m === 'wave' ? w : [boss(w[0]) / 3, boss(w[1]) * 3]
 }
 
 /** The progression systems: when they should turn up for a regular player, and one number for how far somebody is in each. */
@@ -78,9 +81,12 @@ export const SYSTEMS: System[] = [
   { id: 'fish', name: 'Fishing', layer: 'fish', unit: 'level', opens: byWave(T.opens.fish), at: trade('fish') },
   { id: 'book', name: 'Book of Deeds', layer: 'book', unit: '% filled', opens: [3, 21], at: (s, _, v) => { const b = bookOf(s.game, v); return s.game.deeds ? Math.floor(b.n / b.of * 100) : null } },
   { id: 'wardrobe', name: 'Wardrobe', layer: 'wardrobe', unit: '% found', opens: [3, 21], at: (s, _, v) => { const { n, of } = collected(s.game, v.owned); return s.game.looks?.mark ? Math.floor(n / of * 100) : null } },
+  { id: 'keep', name: 'Stronghold', unit: 'parts built', opens: byWave(T.opens.keep), at: (s, _, v) => v.best >= T.opens.keep ? partsOf(s.game) + builtOf(s.game, 'beacon') : null },
   { id: 'march', name: 'The Long March', unit: 'fortresses', opens: byWave(T.opens.march), at: s => s.game.march ? s.game.march.won?.length ?? 0 : null },
   { id: 'oath', name: 'Oath Weapon', unit: 'steps forged', opens: byWave(T.opens.oath), at: s => s.game.oath ? Object.keys(s.game.oath.done).length * 6 + (s.game.oath.kind ? s.game.oath.step : 0) : null },
   { id: 'artifact', name: 'Artifact weapon', layer: 'artifact', unit: 'level', opens: byWave(T.opens.artifact), at: (_, __, v) => v.artifact?.level ?? null },
+  { id: 'chronicle', name: 'Chronicle', unit: 'pages', opens: [2, 33], at: s => s.game.months ? Object.keys(s.game.months).length : null },
+  { id: 'laps', name: 'Later laps', unit: 'laps begun', opens: byWave(LAP + 1), at: (_, __, v) => v.best > LAP ? lapAt(v.best) : null },
   { id: 'rivals', name: 'Rivals', unit: 'duels won', opens: byWave(T.opens.rivals), at: s => s.game.rivals ? s.game.rivals.beat * T.rivals.wins + s.game.rivals.wins : null }
 ]
 

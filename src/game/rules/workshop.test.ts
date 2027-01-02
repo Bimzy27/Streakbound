@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { blankGame, study, studyHours, view } from './game'
-import { finishWork, workOn } from './lab'
+import { finishWork } from './lab'
+import { workOn } from './camp'
 // @ts-expect-error plain JavaScript without types
 import { ICONS } from '../art/icons.js'
 import { TUNING as T } from './tuning'

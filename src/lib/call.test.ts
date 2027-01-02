@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { calls, DAYS } from './call'
 import { blank } from './store'
-import { today } from './dates'
+import { addDays, today } from './dates'
+import { foeOf } from '../game/rules/dayboss'
 import type { Habit, State } from './types'
 
 beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date(2027, 2, 1, 9)) }); afterEach(() => vi.useRealTimers())
@@ -23,4 +24,9 @@ test('quiet on a day that is done, asks for nothing, is held by a pause, or has 
 test('the words change from evening to evening and tell nothing about anybody', () => {
   const all = calls(state('20:00'), Date.now()); for (let i = 1; i < all.length; i++) expect(all[i].title).not.toBe(all[i - 1].title)
   for (const c of all) { expect(c.title + c.body).not.toMatch(/Secret|missed|lose|broke|fail|streak/i); expect(c.title + c.body).not.toContain('{') }
+})
+test('it speaks of the boss of that very day and of what is left of him, and in the calm view of no boss at all', () => {
+  const s = state('20:00', [habit(), habit({ id: 'b' })]), all = calls({ ...s, logs: { [today()]: { a: 1 } } }, Date.now()), foe = (n: number) => foeOf(s.game, addDays(today(), n)).name
+  expect(`${all[0].title} ${all[0].body}`).toContain(foe(0)); expect(all[0].body).toMatch(/^1 habit |can take 1 /); expect(all[2].title + all[2].body).toContain(foe(2)); expect(foe(0)).not.toBe(foe(2))
+  const calm = calls({ ...s, profile: { ...s.profile, calm: true } }, Date.now()); expect(calm.length).toBe(DAYS.length); for (const [i, c] of calm.entries()) { expect(c.title + c.body).not.toContain(foe(DAYS[i])); expect(c.title + c.body).not.toMatch(/hero|boss/i) }
 })

@@ -1,0 +1,10 @@
+/* The boss of the day under the fight, and tomorrow's as a shadow. */
+.powerup.powerup { gap: 14px; padding-left: 14px; }   .powerup > .bossface { flex: none; display: block; width: 46px; height: 46px; } .powerup b { overflow-wrap: anywhere; line-height: 1.1; } .powerup em { align-self: center; text-align: right; }
+.powerup.powerup small { grid-column: 1 / -1; display: flex; align-items: center; gap: 9px; color: #4fe0cc; font: 400 .875rem/1 var(--pix); }
+.twofold { flex: 1; min-width: 44px; height: 9px; display: flex; overflow: hidden; border-radius: 3px; corner-shape: bevel; background: var(--ink3, #0b0814); } .twofold i { flex: 1 1 0; min-width: 0; background: linear-gradient(#ffe08a 45%, #f0b429 45%); } .twofold .teal { min-width: 5px; background: linear-gradient(#5ff0dc 45%, #18bfae 45%); box-shadow: -2px 0 0 var(--ink3, #0b0814); }
+.tomorrow canvas { width: 76px; height: 76px; } .tomorrow h3 { margin: 0; font: 700 1.0625rem/1.2 var(--head); overflow-wrap: anywhere; } .tomorrow p { margin: 2px 0 0; }
+.daydone .tomorrow { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; align-items: center; padding-top: 12px; border-top: 2px solid var(--rim); } .daydone > p { margin: 0; }
+html[data-big] .powerup > span { grid-template-columns: minmax(0, 1fr); } html[data-big] .powerup em { text-align: left; } html[data-big] .powerup small { flex-wrap: wrap; }
+/* Where Power comes from: the two parts as one bar, and the two numbers that say what habits are worth. */
+.mult .split { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px; font-weight: 500; } .mult .split .twofold { flex: 1 0 100%; height: 14px; } .mult .split b { margin-left: 3px; } .mult .split .teal b { color: #0f8d82; } :is(.game, [data-side='game']) .mult .split .teal b { color: #4fe0cc; } .mult h4 { grid-column: 1 / -1; margin: 6px 0 0; font: 400 1rem/1.1 var(--pix); }
+.mult .never { padding-bottom: 4px; }

@@ -2,15 +2,17 @@ import { RACES } from './races'
 import type { Guest } from './invite'
 import { attuneAll, SPELLS } from './spells'
 import { RUNES } from './runes'
-import { hangs, topOf, TOPICS } from './workshop'
+import { topOf, TOPICS } from './workshop'
 import type { DateKey, State } from '../../lib/types'
 import { addDays, keyOf } from '../../lib/dates'
 import { blank, fromTemplate, TEMPLATES } from '../../lib/store'
 import { TRACKS } from './drills'
-import { spellAll, ascend, bank, begin, blankGame, delve, forgeCost, forgeOf, open, settle, study, studyHours, tradeAll, train, trainCost, upgrade, view, wearBest, workAll } from './game'
+import { spellAll, ascend, bank, begin, blankGame, delve, open, settle, tradeAll, view, wearBest, workAll } from './game'
 import { isFull, offers } from './chapters'
 import { growAll, NODES } from './tree'
 import { allItems, ownedItems } from './gear'
+import { buyAll, workOn } from './camp'
+import { build as raiseOn, buildAll, WORKS } from './keep'
 import { carveNext, chaseAll, isChased } from './chase'
 import { ITEM, ITEMS, KINDS, REALMS, RELICS, STARTER } from './items'
 import { gather } from './layers'
@@ -33,6 +35,7 @@ import { discover, evolveAll, feedAll, growthFor, PETS } from './pets'
 import { TUNING as T } from './tuning'
 import { DISHES, HALLS, TRADES } from './trades'
 import { STONES, stonesFor } from './mine'
+import { keepMonths } from '../../lib/chronicle'
 import { TOTEMS } from './grove'
 import { FISH } from './water'
 import type { Game, Kind, Loot, March, Slot, TradeId, View } from './types'
@@ -142,7 +145,7 @@ export function maxed(g: Game, today: DateKey, now: number): Game {
   for (const t of TRADES) n = toStock(toTrade(n, t.id, 40), t.id, 1e6)
   const all = (l: { id: string }[], v: number) => Object.fromEntries(l.map(x => [x.id, v])); n = { ...n, tools: all(TRADES, 20), halls: all(HALLS, T.cap.hall(60)), dishes: all(DISHES, T.cap.hall(60)) }
   n = bank({ ...n, at: Math.min(n.at, now - 1) }, now).game; n = toCrafts({ ...n, dig: n.dig && { ...n.dig, floor: 60, open: 0, stones: Object.fromEntries(STONES.map(s => [s.attr, stonesFor(8)])) }, grove: n.grove && { ...n.grove, heart: 200, totems: all(TOTEMS, 8), trees: (['oak', 'iron', 'birch', 'iron', 'oak'] as const).map(k => ({ k, at: 0 })) }, water: n.water && { ...n.water, log: Object.fromEntries(FISH.map(x => [x.id, { n: 9, best: .9 }])) } }, today, 20)
-  n = toArtifact(n, today, 'axe', 40, now, true); n = toRanks(n, 5); n = toSigil(n, today, true); n = toRival(allOaths(toFort(n, today, FORTRESSES.length), now), today, 6)
+  n = toKeep(n, 1, 12); n = toArtifact(n, today, 'axe', 40, now, true); n = toRanks(n, 5); n = toSigil(n, today, true); n = toRival(allOaths(toFort(n, today, FORTRESSES.length), now), today, 6)
   n = { ...toForge(n, ITEMS.map(i => i.id), T.cap.forge(60)), feathers: Math.max(n.feathers, 5000), tree: NODES.map(n => n.id), gold: 1e6, study: Object.fromEntries(TOPICS.map(t => [t.id, topOf(t)])), spells: Object.fromEntries(SPELLS.map(s => [s.id, T.spells.max - 1])), train: Object.fromEntries(TRACKS.map(t => [t.id, T.cap.train(60)])), lab: null }
   return mark(gather(allPets(wearBest(learnAll(signAll(chaseAll(n, true), 60), 60), today), today, now, 2), today))
 }
@@ -165,12 +168,10 @@ type Streaks = Parameters<typeof view>[1]
 /** Monday's chest without the server: as if this week were over. */
 export const toSpoils = (g: Game, now: number, won: boolean): Game => settleRaid(g, [{ week: Array.from({ length: 99 }, (_, i) => weekOf(now - (i + 1) * 7 * 86400e3)).find(w => !g.delve?.weeks?.[w] && !g.loot[`raid-${w}`])!, share: won ? 1.1 : .7, won }])
 export function openAll(g: Game, streaks: Streaks, today: DateKey, now: number): Game { for (const r of view(g, streaks, today).rewards) g = open(g, r, now); return g }
-/** What a sensible player has worked on next: the quickest one that opens something, then whatever is lowest. */
-export function workOn(g: Game, now: number): Game {
-  const n = (id: string) => g.study[id] ?? 0, late = (id: string) => n(id) >= T.study.link ? 1 : 0
-  for (const t of TOPICS.filter(t => hangs(g, t)).sort((a, b) => late(a.id) - late(b.id) || studyHours(n(a.id), g, a.row) - studyHours(n(b.id), g, b.row) || n(a.id) - n(b.id))) { const next = study(g, t.id, now); if (next !== g) return next }
-  return g
-}
+/** What is left goes into the stronghold, and the gold nobody asks for into its beacon. */
+const raiseKeep = (g: Game, rate: number): Game => { g = buildAll(g); for (let i = 0; i < 9; i++) { const n = raiseOn(g, 'beacon', rate); if (n === g) break; g = n } return g }
+/** The stronghold with everything at this share of its steps. */
+export const toKeep = (g: Game, part: number, beacon = 0): Game => ({ ...g, keep: part ? { w: { ...Object.fromEntries(WORKS.map(w => [w.id, Math.round(w.costs.length * part)])), beacon } } : undefined })
 /** Spends like a sensible player: talents, the best outfit, a profession, then whatever upgrade is cheapest. */
 export function spend(g: Game, today: DateKey, now: number): Game {
   const level = gather(g, today).level; g = wearBest(learnAll(signAll(g, level), level), today)
@@ -178,12 +179,9 @@ export function spend(g: Game, today: DateKey, now: number): Game {
   // The Oath Weapon comes before upgrades, or there would never be gold left for it.
   { const f = gather(g, today), kind = OATHS.find(k => g.oath && !g.oath.done[k.id]); g = f.g.oath?.kind ? forgeOath({ ...f, g }, view(g, [], today).rate, now) : kind ? swearTo({ ...f, g }, kind.id, now) : g }
   if (view(g, [], today).layers.find(l => l.id === 'study')?.open) g = workOn(g, now)
-  for (let i = 0; i < 2000; i++) {
-    const offers = [...TRACKS.map(t => ({ cost: trainCost(g.train[t.id] ?? 0, g, t.id), buy: () => train(g, t.id) })), ...Object.values(g.worn).filter(id => !!id).map(id => ({ cost: forgeCost(ITEM[id!], forgeOf(g, id!), g), buy: () => upgrade(g, id!) }))].filter(o => o.cost <= g.gold && o.buy() !== g).sort((a, b) => a.cost - b.cost)
-    const n = offers.reduce((x, o) => x === g ? o.buy() : x, g); if (n === g) break; g = n
-  }
+  g = buyAll(g)
   for (let i = 0; i < 99; i++) { const l = [...TRADES.map(t => t.id), ...PETS.map(p => `pet-${p.id}` as Setting)].filter(x => canSet(g, x)).sort((a, b) => nextGem(g, a)! - nextGem(g, b)!); if (!l.length) break; g = setGem(g, l[0], now) }
-  g = spellAll(workAll(carveNext(g), today, now), today); g = marchAll(gather(g, today), view(g, [], today).rate, now); g = duelAll(gather(g, today), view(g, [], today).rate, today, now); g = tradeAll(g, gather(g, today)); g = feedAll(gather(g, today)); g = evolveAll(gather(g, today)); return attuneAll(gather(g, today))
+  g = spellAll(workAll(carveNext(g), today, now), today); g = marchAll(gather(g, today), view(g, [], today).rate, now); g = duelAll(gather(g, today), view(g, [], today).rate, today, now); g = tradeAll(g, gather(g, today)); g = feedAll(gather(g, today)); g = evolveAll(gather(g, today)); g = attuneAll(gather(g, today)); return raiseKeep(g, view(g, [], today).rate)
 }
 /** Ticks off what is planned for today. keep: the share of habits this player gets done. */
 export function doToday(s: State, now: number, keep = 1): State {
@@ -197,7 +195,8 @@ const tomorrow = (now: number) => { const d = new Date(now); d.setDate(d.getDate
 /** Does today's habits, then sleeps until the same time tomorrow. smart: opens chests and spends along the way. */
 export function playDay({ s, now }: Moment, smart = true, keep = 1): Moment {
   const day = keyOf(new Date(now)), did = keep > 0 ? doToday(s, now, keep) : s, g = noteWeek(noteDeed(mark(gather(seek(gather(discover(gather(did.game, day), () => streaksOf(did, day), now), day), () => streaksOf(did, day), now), day))), day), then = tomorrow(now)
-  return { now: then, s: { ...did, game: bank(smart ? spend(delve(openAll(g, streaksOf(did, day), day, now), lead(did, day), day, now), day, now) : g, then).game } }
+  const page = keepMonths({ ...did, game: g }, day, () => view(g, streaksOf(did, day), day))
+  return { now: then, s: { ...did, game: bank(smart ? spend(delve(openAll(page, streaksOf(did, day), day, now), lead(did, day), day, now), day, now) : page, then).game } }
 }
 export function playDays(m: Moment, days: number, smart = true, keep = 1): Moment { for (let i = 0; i < days; i++) m = playDay(m, smart, keep); return m }
 

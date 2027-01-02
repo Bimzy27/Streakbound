@@ -12,7 +12,7 @@ import { fault } from '../../lib/faults'
 
 /** One of the three stances: what he wears and holds in it, how strong that is, and the spells its weapons taught him. procs: what his talents set loose in it. */
 export interface Arms { gear: Partial<Record<Slot, string>>; sheet: Sheet; spells: { id: string; name: string; stars: number; el?: string }[]; procs?: Procs; /** his signature move */ sign?: { id: string; name: string } }
-export interface Look { realm: number; tier: number; might: number; moves: string[]; kits: Record<StanceId, Arms>; race?: string; skills?: { id: string; name: string }[]; /** How far the kinds that live here have come in the bestiary. */ ranks?: Record<string, number>; /** Great talents of the artifact weapon that show in the fight. */ boon?: string[]; pet?: { id: string; level: number } | null; /** In a duel: somebody like him in place of the boss. */ champ?: { race: string; gear: Partial<Record<Slot, string>> } }
+export interface Look { realm: number; /** The sky of a later lap (rules/laps.ts). */ veil?: number; tier: number; might: number; moves: string[]; kits: Record<StanceId, Arms>; race?: string; skills?: { id: string; name: string }[]; /** How far the kinds that live here have come in the bestiary. */ ranks?: Record<string, number>; /** Great talents of the artifact weapon that show in the fight. */ boon?: string[]; pet?: { id: string; level: number } | null; /** In a duel: somebody like him in place of the boss. */ champ?: { race: string; gear: Partial<Record<Slot, string>> } }
 /** top: how far down the readouts of the page reach, so that words in the picture stay below them. */
 export interface Size { w: number; h: number; d: number; top?: number }
 export type Wave = [wave: number, part: number, boss: boolean, lost?: boolean, weak?: StanceId, foe?: string, /** In the middle of a big push: bosses come and fall without the camera coming close. */ brisk?: boolean]
@@ -58,10 +58,10 @@ const verbs = ['look', 'wave', 'gold', 'moment', 'act', 'resize', 'see'] as cons
 
 /**
  * Starts a fight inside this box and calls on() with its first picture. It runs beside the page where the browser allows it. If that ever fails,
- * it starts again on the page itself, and what it was told last still holds. hear: what it has to say and about what: 'duel' ('blow 3' or 'over'), 'paid' (how many coins he has once some have landed in the purse), 'scene' (the camera is 'near', on a 'wound', or back: '') and 'wounded' (how many pieces the boss has left, as the blow lands).
+ * it starts again on the page itself, and what it was told last still holds. hear: what it has to say and about what: 'duel' ('blow 3' or 'over'), 'paid' (how many coins he has once some have landed in the purse), 'scene' (the camera is 'near', on a 'wound', or back: ''), 'acting' (a habit strikes or waits to, or the camera is close, and '' when none of it is so) and 'wounded' (how many pieces the boss has left, as the blow lands).
  */
 export function start(box: HTMLElement, o: Opening, on: () => void, hear?: (text: string, what: string) => void): Live {
-  const say: typeof told = (what, text, at) => what === 'duel' || what === 'paid' || what === 'scene' || what === 'wounded' ? hear?.(text ?? '', what) : told(what, text, at)
+  const say: typeof told = (what, text, at) => what === 'duel' || what === 'paid' || what === 'scene' || what === 'acting' || what === 'wounded' ? hear?.(text ?? '', what) : told(what, text, at)
   const id = ++count, now = { ...o }; let seen = true; let cv: HTMLCanvasElement, old: HTMLCanvasElement | undefined, tell: (say: string, a: unknown[]) => void = () => {}, over = false
   const canvas = () => { old = cv; if (old) old.style.cssText = 'position: absolute; inset: 0' /* its last picture stays until the new one is there */; cv = document.createElement('canvas'); box.append(cv) }, shown = () => { if (!over) { cv.dataset.on = ''; if (old) setTimeout(() => old?.remove(), 300); on() } }
   const here = () => { canvas(); loadArt().then((art: Art) => { if (over) return; const show = new art.Show(cv, { ...now, started: shown, told: say }) as unknown as Record<string, (...a: unknown[]) => void>; tell = (say, a) => show[say](...a); if (!seen) tell('see', [false]); if (!now.still && !painter) hire(port => art.REEL.hire(port)) }).catch(e => { console.warn('The fight could not start', e); fault('fight', e) }) }
@@ -69,7 +69,7 @@ export function start(box: HTMLElement, o: Opening, on: () => void, hear?: (text
   const w = o.still ? null : thread()
   if (w) {
     canvas(); const off = cv!.transferControlToOffscreen()
-    heard.set(id, m => { if (m.told) return say(m.told, m.text, m.at); if (m.on) { note('fight started'); shown() } if (m.error && !over) { console.warn('The fight moves to the page', m.error); say('scene', ''); note('fight moved to the page: ' + m.error.slice(0, 200)); fault('fight', { name: 'FightMoved', message: m.error, stack: m.error }); heard.delete(id); here() } })
+    heard.set(id, m => { if (m.told) return say(m.told, m.text, m.at); if (m.on) { note('fight started'); shown() } if (m.error && !over) { console.warn('The fight moves to the page', m.error); say('scene', ''); say('acting', ''); note('fight moved to the page: ' + m.error.slice(0, 200)); fault('fight', { name: 'FightMoved', message: m.error, stack: m.error }); heard.delete(id); here() } })
     tell = (say, a) => w.postMessage({ id, say, a }); w.postMessage({ id, say: 'start', a: [o], cv: off, words: spoken() }, [off])
   } else here()
   const live = Object.fromEntries(verbs.map(v => [v, (...a: unknown[]) => { if (v === 'look') now.look = a[0] as Look; if (v === 'wave') now.wave = a as Wave; if (v === 'resize') now.size = a[0] as Size; if (v === 'see') seen = a[0] as boolean; tell(v, a) }]))

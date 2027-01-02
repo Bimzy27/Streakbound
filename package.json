@@ -1,6 +1,6 @@
 {
   "name": "streakbound",
-  "version": "1.55.0",
+  "version": "1.56.0",
   "description": "Idle hack-and-slash game driven by your daily habits, for web and Android",
   "scripts": {
     "dev": "vite",

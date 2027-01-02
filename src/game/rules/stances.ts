@@ -1,6 +1,7 @@
 import type { ItemSlot, Look, Worn } from './types'
 import { auraOf, paintingOf, stanceShown } from './artifact'
 import { ITEM, RARITIES, REALMS } from './items'
+import { turned } from './laps'
 import { TUNING as T } from './tuning'
 import { tr } from '../../lib/words'
 
@@ -27,12 +28,12 @@ export const mean = (m: Record<StanceId, number>) => STANCES.reduce((a, s) => a 
 
 /**
  * What a wave is weak to. Waves come in threes that share a weakness, so he fights on with one weapon for a while, and the order turns with every boss.
- * A boss keeps its own weakness for as long as it comes back, and the three bosses of a realm have one each.
+ * A boss keeps its own weakness for as long as it comes back, and the three bosses of a realm have one each. On later laps the law of the lap turns it (laps.ts).
  */
 export function weakAt(wave: number): StanceId {
   const n = T.wave.perBoss
-  if (wave % n === 0) { const boss = Math.ceil(wave / T.wave.perFall) - 1; return STANCES[(Math.floor(boss / T.wave.fallsPerRealm) % REALMS.length + boss % T.wave.fallsPerRealm) % 3].id }
-  return STANCES[(Math.floor((wave % n - 1) / 3) + Math.floor(wave / n)) % 3].id
+  if (wave % n === 0) { const boss = Math.ceil(wave / T.wave.perFall) - 1; return STANCES[turned(wave, (Math.floor(boss / T.wave.fallsPerRealm) % REALMS.length + boss % T.wave.fallsPerRealm) % 3)].id }
+  return STANCES[turned(wave, (Math.floor((wave % n - 1) / 3) + Math.floor(wave / n)) % 3)].id
 }
 export const by = (m: By, wave: number) => typeof m === 'number' ? m : m[weakAt(wave)]
 

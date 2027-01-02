@@ -1,4 +1,5 @@
 import type { DateKey, FoodEntry, Habit, State } from '../lib/types'
+import { keepMonths } from '../lib/chronicle'
 import { addDays, keyOf, midnight, range, weekday } from '../lib/dates'
 import { blank } from '../lib/store'
 import { change, on } from '../lib/streaks'
@@ -112,7 +113,7 @@ function visit(b: Bot, s: State, now: number): State {
     // A different vow each time, so every one of them gets played.
     if (timeToGo(g, v.told) && v.ascend) { const l = offers(g, g.climb + 1).map(x => x.id), n = Math.floor(luck(b.id, g.climb, 'vow') * l.length); g = growAll(ascend(g, day, b.vows ?? [...l.slice(n), ...l.slice(0, n)].slice(0, vowsAtOnce(g)))) }
   }
-  return { ...s, game: { ...noteWeek(g, day), acted: now } }
+  return { ...s, game: { ...noteWeek(keepMonths({ ...s, game: g }, day, () => view(g, streaksOf(s, day), day)), day), acted: now } }
 }
 /** Plays everything that has happened since the last visit. Returns a line for each day with a visit. */
 export function catchUp(b: Bot, s: State, now: number, app = ''): { s: State; lines: DayLine[]; visits: number } {

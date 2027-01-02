@@ -31,3 +31,7 @@ export const strike = (s: Strike) => { for (const f of hears) f(s); return hears
 export const onStrike = (f: (s: Strike) => void) => { hears.add(f); return () => { hears.delete(f) } }
 /** The row of a habit on the page, where its link sets off. */
 export const rowOf = (id: string) => document.querySelector(`[data-habit="${CSS.escape(id)}"] .tick`)
+/** The chests that wait are opened by the stage, whoever asks for it. */
+let chests: (() => void) | null = null
+export const openChests = () => chests?.()
+export const onChests = (f: () => void) => { chests = f; return () => { if (chests === f) chests = null } }

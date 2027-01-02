@@ -153,6 +153,8 @@ export interface Game {
   weekly: Weekly | null // the weekly challenge and its sigils
   pets: Pets | null // empty until the first one is found
   news?: Record<string, 1 | 2> // what of the game was announced or looked at (unlocks.ts). hero: made since there is a chest for it
+  months?: Record<string, Month> // the chronicle, a page for each month that is over (lib/chronicle.ts)
+  keep?: { w: Record<string, number>; help?: boolean } // the stronghold: how far each part is built, and whether its people do the day's work in the professions (keep.ts)
   hunt: Hunt | null // the bestiary and what enemies of a realm leave behind
   focus: string; feast: string // the profession that works harder, and the dish on the table. Empty for the first one
   rules?: number // which rules dressed him last
@@ -162,6 +164,9 @@ export interface Game {
   remade?: number // how often he became someone else, each time for a streak pause
   reset?: number // when everything was wiped to start over. Tells records from before apart from the new hero, on every device
 }
+/** One page of the chronicle, as plain facts. n: times a habit was done, d: days on which one was, full: full days, top: how often each habit was done, by its id (never its name).
+    What the hero looked like is only there for months that ended while the app was in use. */
+export interface Month { n: number; d: number; full: number; week?: [DateKey, number]; top: [id: string, n: number][]; boss: number; items: number; pets?: string[]; power: number; three?: string; level?: number; wave?: number; realm?: number; race?: string; worn?: Look }
 export interface Reward { id: string; title: string; why: string; grade: 'chest' | 'streak' | 'boss' | 'daily' | 'raid' }
 /** One progression system. mult: how much stronger he is with it than without. */
 export interface LayerView { id: string; name: string; open: boolean; opens: number; mult: number }
@@ -174,7 +179,7 @@ export interface View {
   flame: number; boost: number // days of momentum, and the XP it adds as a fraction
   effort: number; active: number // today's effort, and days with any effort
   tier: number; nextTier: number | null // size of his own sword, and the active day it next grows
-  wave: number; part: number; best: number; secs: number // seconds this whole wave takes at this power
+  wave: number; part: number; best: number; weak: StanceId | null /* on a few days a month every enemy is weak to the same (days.ts) */; secs: number // seconds this whole wave takes at this power
   at: { wave: number; part: number }; boss: boolean // where he stands: in the waves before the boss that threw him back, or in the middle of a boss fight
   down: boolean; duel: { you: number; foe: number } | null // health left in that fight, his and the boss's
   must: number; strong: boolean // the Power that beats the next boss, less what habits have wounded it by
@@ -197,6 +202,7 @@ export interface View {
   next: { id: string; name: string; wave: number } | null // what opens next
   ahead: { id: string; name: string; wave: number; drill?: true }[] // everything his best wave has not opened yet, lessons of the trainer too, the nearest first
   ready: Record<string, boolean> // layers where the person can do something right now
+  marks: Record<string, boolean> // and the few of them that are worth a gold mark: something new, or a choice only he can make
 }
 /** What happened while nobody was looking. */
 export interface Report { hours: number; waves: number; bosses: number; gold: number }

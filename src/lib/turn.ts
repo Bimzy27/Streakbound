@@ -2,7 +2,7 @@
  * Whatever speaks up by itself over the whole screen asks here for its turn, so there is never more than one of them and none lies over something that is open. Who stands further up
  * goes first, and only the first one waits for its moment. OFFERS want something from the player: one of them a visit is enough, and it keeps its distance from what came before it.
  */
-const ORDER = ['milestone', 'report', 'clan', 'unlock', 'cheer', 'oath', 'swap', 'packs', 'secure', 'upgrade'] as const
+const ORDER = ['milestone', 'report', 'story', 'clan', 'unlock', 'cheer', 'oath', 'swap', 'packs', 'secure', 'upgrade'] as const
 export type Who = typeof ORDER[number]
 const OFFERS: Who[] = ['swap', 'packs', 'secure', 'upgrade'], FAR = 8000, LONG = 30 * 60_000
 interface Ask { go: () => void; /** How long nothing else may have been open. */ rest: () => number; /** What on the page has to be over first. */ after?: string }

@@ -49,7 +49,7 @@ export const vowsKept = (g: Game) => new Set((g.chapters ?? []).filter(c => isFu
 /** What the later waves bring to an ascension. */
 export const LATER: { id: Opens; name: string }[] = [{ id: 'hand', name: VOW.hand.name }, { id: 'table', name: VOW.table.name }, { id: 'old', name: VOW.old.name }, { id: 'twin', name: tr('Two vows at once') }]
 /** What a wave opens that is no layer of his strength. */
-export const OTHERS: { id: Opens; name: string }[] = [{ id: 'hunt', name: tr('Bestiary') }, { id: 'weekly', name: tr('Weekly challenge') }, { id: 'dungeons', name: tr('Dungeons') }, { id: 'march', name: tr('The Long March') }, { id: 'oath', name: tr('Oath Weapon') }, { id: 'rivals', name: tr('Rivals') }, ...LATER]
+export const OTHERS: { id: Opens; name: string }[] = [{ id: 'hunt', name: tr('Bestiary') }, { id: 'weekly', name: tr('Weekly challenge') }, { id: 'dungeons', name: tr('Dungeons') }, { id: 'keep', name: tr('Stronghold') }, { id: 'march', name: tr('The Long March') }, { id: 'oath', name: tr('Oath Weapon') }, { id: 'rivals', name: tr('Rivals') }, ...LATER]
 /** How many vows a chapter can carry. */
 export const vowsAtOnce = (g: Game) => isOpen(g, 'twin') ? 2 : 1
 /** What a vow turns has to be open, or it is all price or all gain. */

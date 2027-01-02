@@ -1,6 +1,6 @@
 import { TAU, GY, mix, clamp, EASE, near, blend, hex, TONE } from './util.js'
 import { stroke } from './brush.js'
-import { REALMS } from './realms.js'
+import { REALMS, under } from './realms.js'
 import { figure, folkOf, HEROES } from './heroes.js'
 import { ART, GLOW, grow } from './gear.js'
 /* How a figure moves: the poses, the timing of a move, the cloth. painted.js hangs the paintings on it. It also has the pen for what is still
@@ -74,7 +74,7 @@ class Figure {
   worn(k) { return ART[this.gear[k]] || null }
   // everything an item needs to draw itself; lights are the only thing painted in the glow pass, and plain gear has none
   kit(k, o) { const plain = (ART[this.gear[k]]?.g ?? 3) < 3; return { X: this.light(this.gear[k] || ''), t: this.t, F: (c, l) => this.flat(c, l), f: this, P: (c, l) => { if (!this.emit) this.part(c, l) }, G: (c, l) => { if (!plain) this.lit(c, l); else if (!this.emit) this.part(c, l) }, pen: (...a) => this.pen(...a), ...o } }
-  get R() { return REALMS[this.realm] } get Q() { return TIERS[this.tier] } get size() { return this.buff.fuel > 0 ? 1.28 : 1 }
+  get R() { return under(this.realm, this.veil) } get Q() { return TIERS[this.tier] } get size() { return this.buff.fuel > 0 ? 1.28 : 1 }
   keys(a, u) {
     const c = { ...a.from }, K = a.m.k; let t0 = 0, prev = a.from, sw = a.from.sw
     for (let i = 0; i < K.length; i++) { const [t1, v, e] = K[i], n = { ...prev }; for (const q in v) if (q !== 'sw' && q !== 'd') n[q] = v[q]; n.sw = v.sw !== undefined ? near(sw, v.sw) : sw + (v.d || 0); if (u < t1 || i === K.length - 1) { const f = EASE[e || 'd'](clamp((u - t0) / (t1 - t0))); for (const q in REST) c[q] = mix(prev[q], n[q], f); return c } prev = n; sw = n.sw; t0 = t1 } return c

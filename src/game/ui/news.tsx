@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { get, set } from '../../lib/store'
 import { LATER, VOW } from '../rules/chapters'
 import { TRACK } from '../rules/drills'
+import { isLap, lapName, LAWS } from '../rules/laps'
 import { TRADES } from '../rules/trades'
 import type { Game, View } from '../rules/types'
 import { pageOf } from '../rules/unlocks'
@@ -14,6 +15,7 @@ export function newsOf(id: string, v: View): { name: string; what?: string; art:
   const page = pageOf(id), f = FEATURES.find(x => x.opens === id), drill = TRACK[id.replace(/^drill-/, '')], t = TRADES.find(x => x.id === id), plain = (icon: string) => ({ art: <ItemIcon id={icon} size={46} />, icon })
   if (f) return { name: f.name, what: f.what, art: face(f, v), icon: /^(realm|sigil|daily|tab-)/.test(f.icon) ? null : f.icon, page }
   if (id.startsWith('drill-')) return { name: drill.name, ...plain(drill.icon), page }
+  if (isLap(id)) { const n = +id.slice(4), law = LAWS[n - 1]; return { name: lapName(n), what: law.says, ...plain(law.icon), page } }
   return { name: t?.name ?? LATER.find(x => x.id === id)?.name ?? id, what: ALSO[id]?.what, ...plain(t?.icon ?? VOW[id]?.icon ?? 'ascension'), page }
 }
 /** Writes down what was looked at. It is no choice of the player's, so it never decides which of two devices wins. */

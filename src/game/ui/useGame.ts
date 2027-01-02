@@ -8,7 +8,7 @@ import { get, set } from '../../lib/store'
 import { today } from '../../lib/dates'
 import { isStill } from '../../components/juice'
 import { found, news, see } from './Found'
-import { bank, begin, settle, view, worth } from '../rules/game'
+import { bank, begin, settle, view, workAll, worth } from '../rules/game'
 import { TUNING } from '../rules/tuning'
 import { deedsOn, streaksOf } from '../rules/signals'
 import { mark } from '../rules/book'
@@ -42,7 +42,7 @@ export const play = (f: (g: Game) => Game) => { const now = Date.now(), g = bank
 export const equip = (f: (g: Game) => Game) => { const before = JSON.stringify(get().game.worn); play(f); if (JSON.stringify(get().game.worn) !== before) sfx('equip') }
 
 /** What one finished habit brings: experience, hours of fighting at once, and how much of a chest. */
-export interface Worth { xp: number; hours: number; chest: number }
+export interface Worth { effort: number; xp: number; hours: number; chest: number }
 /** daily: full days whose chest is still waiting in the store. */
 export interface Today { streaks: Streak[]; g: Game; v: View; now: number; daily: Reward[]; deeds: ({ id: string; name: string; kind: import('../rules/types').Kind; done: boolean; extra: boolean } & Worth)[] }
 /** The hero as he is right now. With live on, it follows the fight every second, or every five for someone who asked for less motion.
@@ -52,7 +52,7 @@ export function useToday(s: State, live = false): Today {
   useEffect(() => { if (!live) return; const next = () => { if (!document.hidden) setTick(Date.now()) }, h = setInterval(next, isStill() ? 5000 : 1000); document.addEventListener('visibilitychange', next); return () => { clearInterval(h); document.removeEventListener('visibilitychange', next) } }, [live])
   return useMemo(() => {
     const g = bank(s.game, now).game, deeds = deedsOn(s, d), v = view(g, streaks, d), w = worth(deeds)
-    return { g, v, now, daily, streaks, deeds: deeds.map(x => ({ id: x.id, name: x.name, kind: x.kind, extra: x.extra, done: x.part >= 1, xp: Math.round(w.get(x.id)! * (1 + v.boost)), hours: v.surge * w.get(x.id)! / TUNING.fullDay, chest: Math.round(w.get(x.id)! / TUNING.effortPerChest * 100) })) }
+    return { g, v, now, daily, streaks, deeds: deeds.map(x => ({ id: x.id, name: x.name, kind: x.kind, extra: x.extra, done: x.part >= 1, effort: w.get(x.id)!, xp: Math.round(w.get(x.id)! * (1 + v.boost)), hours: v.surge * w.get(x.id)! / TUNING.fullDay, chest: Math.round(w.get(x.id)! / TUNING.effortPerChest * 100) })) }
   }, [s, d, now, daily])
 }
 
@@ -77,6 +77,12 @@ export function Keeper({ s }: { s: State }) {
     const h = setTimeout(() => { const x = get(), now = Date.now(), g = bank(x.game, now).game, n = discover(gather(g, day), () => streaksOf(x), now); if (n === g) return; set(y => y.game === x.game ? { ...y, game: n } : y); if (get().game === n) news({ art: 'layer-pets', name: tr('A new pet'), says: tr('Something has followed you home'), act: see('pets') }) }, 600)
     return () => clearTimeout(h)
   }, [s, day, beat])
+  // Who lets the people of the stronghold do the day's work has it done a moment after a habit brought some.
+  useEffect(() => {
+    if (!s.onboarded || !s.game.keep?.help) return
+    const h = setTimeout(() => { const x = get(), now = Date.now(), g = bank(x.game, now).game, n = workAll(g, day, now); if (n !== g) set(y => y.game === x.game ? { ...y, game: n } : y) }, 1200)
+    return () => clearTimeout(h)
+  }, [s.onboarded, s.game.keep?.help, s.game.days, day])
   // A chased item from outside the professions, in the same way.
   useEffect(() => {
     if (!s.onboarded || !s.game.start || QUESTS.every(x => s.game.finds?.[x.id])) return

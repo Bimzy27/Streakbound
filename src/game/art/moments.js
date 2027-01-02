@@ -80,12 +80,14 @@ export function habit(f, h, label, { first, wound: w, then }) {
   bind(f, LINK, secs, () => { burst(f); then(); if (w) return land(f, w); if (first) blow(f) }); return secs + 1.25 + (w ? .5 : 0)
 }
 // ---- the boss of the day
-/** Whoever is struck has to be there. One that is not steps in from the right. */
+/** Whoever is struck has to be there. One that is not steps in from the right, and a boss of another realm makes room for the blow. */
 function bring(f, w) {
-  if (f.E.some(e => e.boss && e.hp > 0)) return; const realm = w.realm ?? f.realm, e = { k: f.lair.boss, boss: true, guest: true, realm, s: 1.5 * 1.85, big: 2.2, x: f.W + 90, y: 0, z: 0, vz: 0, vx: 0, hp: 24, max: 24, id: $r(99), age: $r(.6), from: 0, hit: 0, sq: 0 }
+  const realm = w.realm ?? f.realm; if (f.E.some(e => e.boss && e.hp > 0 && (e.realm ?? f.realm) === realm)) { if (f.guest) { f.guest.done = false; f.guest.t = 0 } return } const e = { k: f.lair.boss, boss: true, guest: true, realm, s: 1.5 * 1.85, big: 2.2, x: f.W + 90, y: 0, z: 0, vz: 0, vx: 0, hp: 24, max: 24, id: $r(99), age: $r(.6), from: 0, hit: 0, sq: 0 }
   need([...heroPieces(f.hero, f.gear), ...[0, 1, 2, 3, 4, 5].map(n => `boss${realm}-${n}`)]).catch(() => {}); f.E = [e]; f.guest = { e, t: 0 }; f.ring('roar-' + realm)
 }
 function land(f, w) {
+  // A new realm may have begun while the chain was winding itself up: then its boss stands there by now.
+  if (!f.E.some(e => e.boss && e.hp > 0 && (e.realm ?? f.realm) === (w.realm ?? f.realm))) { bring(f, w); const { e } = f.guest; e.x = f.hx + 46 * e.big + 62 }
   const e = f.E.find(e => e.boss), had = Math.min(w.of, Math.max(w.left + 1, f.bar?.key === w.of + (w.name || '') ? f.bar.left : 0)); f.bar = { ...w, key: w.of + (w.name || ''), left: had, off: null }
   blow(f, () => {
     f.ontell?.('wounded', String(w.left)); f.bar.off = { from: w.left, to: had, t: 0, seed: $r(9) }; f.bar.left = w.left; f.ring('crit'); f.ring('slam'); f.stop = .16; f.shake = Math.max(f.shake, 12); const q = e || { x: f.hx + 150, s: 2, big: 2 }, x = f.edgeOf(q), y = GY - 74

@@ -12,9 +12,9 @@ import { useArt } from './useGame'
 
 const FILE = 'streakbound-hero.jpg'
 /** The picture first, so nobody posts something they have not seen. Then the phone's own list of apps. */
-export function Shown({ p, named, realm, onClose }: { p: Player; named: boolean; realm: number; onClose: () => void }) {
+export function Shown({ p, named, realm, line, onClose }: { p: Player; named: boolean; realm: number; line?: [string, string]; onClose: () => void }) {
   // Taken once: the page behind it works everything out again each second, and the picture should not change while somebody looks at it.
-  const art = useArt(), [who] = useState({ p, named, realm }), [pic, setPic] = useState<{ blob: Blob; url: string } | null>(null), [bad, setBad] = useState(false), [busy, setBusy] = useState(false)
+  const art = useArt(), [who] = useState({ p, named, realm, line }), [pic, setPic] = useState<{ blob: Blob; url: string } | null>(null), [bad, setBad] = useState(false), [busy, setBusy] = useState(false)
   useEffect(() => {
     if (!art) return; let over = false, url = ''
     heroCard(art, who.p, who).then(cv => new Promise<Blob>((ok, no) => cv.toBlob(b => { cv.width = cv.height = 0; if (b) ok(b); else no(Error('No picture')) }, 'image/jpeg', .92))).then(blob => { if (!over) setPic({ blob, url: url = URL.createObjectURL(blob) }) }, e => { if (!over) { fault('share', e); setBad(true) } })

@@ -4,7 +4,7 @@ import type { Habit, State } from '../lib/types'
 import { addDays, friendly, today } from '../lib/dates'
 import { labelled } from '../lib/lab'
 import { set } from '../lib/store'
-import { isDone } from '../lib/streaks'
+import { isDone, on } from '../lib/streaks'
 import { ease, easier, toEase } from '../lib/easier'
 import { often } from '../lib/rhythm'
 import { ItemIcon } from '../game/ui/bits'
@@ -12,6 +12,7 @@ import { dayName, habitFacts, until } from '../game/ui/Store'
 import { strike } from '../game/ui/link'
 import { play } from '../game/ui/useGame'
 import { deedsOn } from '../game/rules/signals'
+import { blows } from '../game/rules/dayboss'
 import { endRest, mend, outOfReach, rescue, restingTo, toldGift, tokensOf, useMend } from '../game/rules/purse'
 import { TUNING as T } from '../game/rules/tuning'
 import { toggle } from './HabitRow'
@@ -47,7 +48,7 @@ function useMissed(s: State) {
   const drop = () => { const l = [...let0, y, ...(broke ? [`${broke.id}/${broke.days[0]}`] : []), ...(past ? [`${past.id}/${past.end}`] : [])].slice(-12); try { localStorage.setItem(LET, JSON.stringify(l)) } catch { /* asks again */ } setLet(l) }
   const says = [when, shield, past ? tr('{habit} was missed for longer than the {n} days a shield can reach back. Your best stays.', { habit: past.name, n: T.backfillDays }) : ''].filter(Boolean).join(' '), no = <button className="btn" onClick={drop}>{tr('Let it go')}</button>
   // The link of the chain sets off from what was tapped, before the card is gone.
-  const did = (h: Habit, el: Element) => { const d = deedsOn(s, y).find(d => d.id === h.id); if (d) strike({ el, kind: d.kind, label: tr('{day}: {what}', { day: friendly(y), what: h.name }), key: `${y}/${h.id}` }); toggle(s, h, y) }
+  const did = (h: Habit, el: Element) => { const d = deedsOn(s, y).find(d => d.id === h.id); if (d) strike({ el, kind: d.kind, label: tr('{day}: {what}', { day: friendly(y), what: h.name }), key: `${y}/${h.id}`, wound: blows({ ...s, logs: { ...s.logs, [y]: { ...s.logs[y], [h.id]: on(h, y).target } } }, y, [h.id]).get(h.id) }); toggle(s, h, y) }
   return <div className="care missed" role="status">{one ? <HabitIcon name={one.icon} size={48} /> : broke ? <ItemIcon id="shield" size={52} /> : <HabitIcon name="tab-today" size={48} />}
     <div><h2>{title}</h2>{days.length ? <p>{one?.avoid ? tr('{habit}: did you hold out? It still counts.', { habit: one.name }) : one ? tr('{habit}: done, but not ticked? It still counts.', { habit: one.name }) : tr('Tap what you did. It still counts.')}</p> : <p>{says}</p>}</div>
     {one ? <div className="row"><button className="btn solid" onClick={e => did(one, e.currentTarget)}><Check size={18} aria-hidden />{one.avoid ? tr('I held out') : tr('I did it')}</button>{!says && no}</div>

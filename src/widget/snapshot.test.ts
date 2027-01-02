@@ -1,3 +1,4 @@
+import { foeOf } from '../game/rules/dayboss'
 import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import type { Habit, State } from '../lib/types'
@@ -19,6 +20,10 @@ describe('the outlook for the widget', () => {
     expect(snap.waves.length).toBeGreaterThan(20)
     for (const [at, wave, part] of snap.waves) { const x = seen(bank(g, at).game, keyOf(new Date(at))); expect([wave, part]).toEqual([x.wave, Math.round(x.part * 100) / 100]) }
     expect(JSON.stringify(snap).length).toBeLessThan(40_000)
+  })
+  it('names the boss of each day and the one after him, and nobody in the calm view', () => {
+    const s = state([habit('Read', 'r')]), x = { ...s, game: { ...begin(s.game, D, noon), start: D } }, { days } = snapshot(x, noon, o); expect(days[0].foe).toBe(foeOf(x.game, D).name); expect(days[0].next).toBe(days[1].foe)
+    expect(snapshot({ ...x, profile: { ...x.profile, calm: true } }, noon, o).days.every(d => !d.foe && !d.next)).toBe(true)
   })
   it('is only sent again when something is different from what it foretold', () => {
     const s = state([habit('Read', 'r')]), g = begin(s.game, D, noon), a = snapshot({ ...s, game: g }, noon, o), at = (m: number, x = s) => outdated(a, noon, snapshot({ ...x, game: g }, noon + m * 60_000, o), noon + m * 60_000)
